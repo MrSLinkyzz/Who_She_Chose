@@ -33,11 +33,14 @@ function ui_start() {
 		floats: [], float_time: 0,
 		// new game form
 		field: "", names: { you: "Adam", line: "Vale", her: "Mara" },
-		origin: "keeper", days: 112, pressure: "standard",
+		origin: "keeper", days: 112, pressure: "standard", inches: WSC_SIZE_MIN,
+		// permanent upgrades, shared by every game
+		mine: wsc_load_upgrades(), shop_note: "",
 		journal: [], journal_page: 0,
 		settings: ui_load_settings(), dragging: false
 	};
 	global.ui.save = wsc_load();
+	global.ui.inches = wsc_largest_size(global.ui.mine);
 	audio_master_gain(global.ui.settings.volume);
 	if (global.ui.settings.fullscreen) { window_set_fullscreen(true); }
 	gpu_set_texfilter(true);
@@ -151,7 +154,9 @@ function ui_clicked(_kind, _arg) {
 		case "sheet": u.sheet = _arg; if (_arg != "") { u.sheet_in = 0; } break;
 		// pop-up menus
 		case "menu":
+			u.field = "";
 			ui_open_menu(u, _arg);
+			if (_arg == "upgrades") { u.shop_note = ""; }
 			if (_arg == "save" || _arg == "load") { ui_read_slots(u); }
 			if (_arg == "journal") { ui_make_journal(u); }
 			break;
@@ -222,10 +227,23 @@ function ui_clicked(_kind, _arg) {
 		case "origin": u.origin = _arg; break;
 		case "days": u.days = _arg; break;
 		case "pressure": u.pressure = _arg; break;
+		case "inches": u.inches = _arg; break;
+		// permanent upgrades
+		case "buy":
+			var _up = global.wsc_upgrades[$ _arg];
+			var _next = _up.next[u.mine.owned[$ _arg]];
+			ui_ask(u, "Unlock " + _next + "?", "This costs " + string(wsc_upgrade_cost(u.mine, _arg)) + " Stag Points. It is yours for good, in every new game.", "Go back", "Unlock", "buy_now", _arg);
+			break;
+		case "buy_now":
+			var _got = wsc_buy_upgrade(u.mine, _arg);
+			u.shop_note = _got ? "Unlocked. You can choose it when you start a new game." : "That could not be bought.";
+			if (_got && _arg == "inches") { u.inches = wsc_largest_size(u.mine); }
+			break;
 		case "begin":
 			u.s = wsc_new_game({
 				you: ui_name(u.names.you, "Adam"), line: ui_name(u.names.line, "Vale"), her: ui_name(u.names.her, "Mara"),
-				origin: u.origin, days: u.days, pressure: u.pressure, seed: 1 + irandom(2147483000)
+				origin: u.origin, days: u.days, pressure: u.pressure, seed: 1 + irandom(2147483000),
+				inches: min(u.inches, wsc_largest_size(u.mine))
 			});
 			ui_go("game");
 			ui_after_move(false);

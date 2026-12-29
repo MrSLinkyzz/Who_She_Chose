@@ -46,7 +46,7 @@ function wsc_no_child() {
 	return { by: "", day: 0, known: false, tested: false, men: [] };
 }
 
-/// @desc Starts a game. _o: { you, line, her, origin, days, pressure, seed }
+/// @desc Starts a game. _o: { you, line, her, origin, days, pressure, seed, inches }. inches may be left out
 function wsc_new_game(_o) {
 	var s = {
 		v: 1, rng: _o.seed,
@@ -55,6 +55,7 @@ function wsc_new_game(_o) {
 		name: _o.you, line: _o.line, her_name: _o.her,
 		days: _o.days, pressure: _o.pressure,
 		day: 1, phase: 0, energy: 100, money: 300,
+		inches: clamp(_o[$ "inches"] ?? WSC_SIZE_MIN, WSC_SIZE_MIN, WSC_SIZE_MAX),
 		you: { body: 40, charm: 40, status: 38, care: 40 },
 		bond: 22, trust: 35, taste: 0, suspicion: 0,
 		her: { cycleKnown: false, encounters: [], preg: wsc_no_child(), weights: {}, wants: [], ov: 0 },
@@ -792,6 +793,8 @@ function wsc_is_game(_s) {
 		_s.stage = 2;
 		_s.trying = true;
 	}
+	// Games from before sizes
+	if (!struct_exists(_s, "inches")) { _s.inches = WSC_SIZE_MIN; }
 	return true;
 }
 function wsc_save(s) { return wsc_write(WSC_SAVE_FILE, s); }

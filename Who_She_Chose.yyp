@@ -41,6 +41,7 @@
     {"id":{"name":"scr_ui_menus","path":"scripts/scr_ui_menus/scr_ui_menus.yy",},},
     {"id":{"name":"scr_ui_screens","path":"scripts/scr_ui_screens/scr_ui_screens.yy",},},
     {"id":{"name":"scr_ui","path":"scripts/scr_ui/scr_ui.yy",},},
+    {"id":{"name":"scr_upgrades","path":"scripts/scr_upgrades/scr_upgrades.yy",},},
     {"id":{"name":"spr_disc","path":"sprites/spr_disc/spr_disc.yy",},},
     {"id":{"name":"spr_face","path":"sprites/spr_face/spr_face.yy",},},
     {"id":{"name":"spr_icon","path":"sprites/spr_icon/spr_icon.yy",},},

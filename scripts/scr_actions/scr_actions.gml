@@ -36,8 +36,11 @@ wsc_add_action("love", "her", "Take her to bed", "Your chance at an heir", {
 	run: function(s) {
 		var top = s.rivals[$ wsc_top_rival(s)].heat;
 		var p = wsc_clamp(((0.42 + (s.bond / 190) + ((wsc_your_pull(s) - 42) / 130)) - (top / 420)) + (s.boost > 0 ? 0.08 : 0), 0.08, 0.96);
+		// Once she knows what she would be missing
+		var more = wsc_clamp(p + wsc_size_bonus(s), 0.08, 0.96);
+		var roll = wsc_rnd(s);
 		s.lastTouch = s.day;
-		if (wsc_rnd(s) > p) {
+		if (roll > more) {
 			wsc_fx(s, { bond: 1 });
 			return wsc_pick(s, [
 				"\"Not tonight,\" {her} says, and means it kindly. You read beside her until she falls asleep on your arm.",
@@ -48,6 +51,12 @@ wsc_add_action("love", "her", "Take her to bed", "Your chance at an heir", {
 		if (s.her.preg.by == "") { array_push(s.her.encounters, { by: "you", day: s.day, v: wsc_virility(s) * (s.trying ? 1 : 0.06) }); }
 		s.lastLove = s.day;
 		wsc_fx(s, { bond: 3 });
+		if (roll > p) {
+			return wsc_pick(s, [
+				"\"I was going to say not tonight,\" says {her}, \"and then I remembered last time.\" She takes the book out of your hands and puts it on the floor.",
+				"She is tired, and she says so, and then she gives you a slow look and changes her mind. In the morning she is late, and does not mind at all."
+			]);
+		}
 		if (s.boost > 0) { return "There is something in you tonight that was not there before. {her} feels it, and pulls back to look at you. \"Where did you come from?\" she says. You do not tell her. You turn off the lamp."; }
 		return wsc_pick(s, [
 			"She meets you halfway across the room. The lamp goes over and nobody picks it up. Afterwards she lies with her head on your chest, listening to whatever is in there.",

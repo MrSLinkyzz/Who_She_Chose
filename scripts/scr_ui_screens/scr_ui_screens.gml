@@ -67,9 +67,10 @@ function ui_draw_title(u) {
 	} else {
 		ui_button(_x, _y, 460, 126, "I am 18 or older. Play", "play", "new", "", "main");
 	}
-	ui_button(_x, _y + 140, 144, 56, "Load", "folder-open", "menu", "load");
-	ui_button(_x + 158, _y + 140, 144, 56, "Settings", "settings", "menu", "settings");
-	ui_button(_x + 316, _y + 140, 144, 56, "Quit", "log-out", "quit");
+	ui_button(_mid - 324, _y + 140, 152, 56, "Load", "folder-open", "menu", "load");
+	ui_button(_mid - 160, _y + 140, 152, 56, "Upgrades", "gem", "menu", "upgrades");
+	ui_button(_mid + 8, _y + 140, 152, 56, "Settings", "settings", "menu", "settings");
+	ui_button(_mid + 172, _y + 140, 152, 56, "Quit", "log-out", "quit");
 	ui_text(_mid, 696, "For adults only. Contains infidelity, voyeurism, cuckolding and pregnancy. Everyone in it is an adult and makes their own choices. Nothing is shown graphically.", u.small, COL_INK, 760, fa_center);
 }
 
@@ -108,7 +109,21 @@ function ui_draw_setup(u) {
 		var _k = global.wsc_pressure_ids[_i];
 		ui_option(163 + (_i * 352), 568, 336, 70, global.wsc_pressure[$ _k], u.pressure == _k, "pressure", _k);
 	}
-	ui_button(163, 656, 200, 50, "Back", "arrow-left", "title");
+	ui_button(163, 656, 160, 50, "Back", "arrow-left", "title");
+	// Size, up to what has been unlocked for good. A lock leads to the upgrades
+	ui_label(347, 681, "Penis size", u.bold, COL_INK);
+	for (var _i = WSC_SIZE_MIN; _i <= WSC_SIZE_MAX; _i++) {
+		var _x = 453 + ((_i - WSC_SIZE_MIN) * 75);
+		var _open = _i <= wsc_largest_size(u.mine);
+		var _picked = _i == u.inches;
+		var _over = ui_hit(_x, 656, 69, 50, _open ? "inches" : "menu", _open ? _i : "upgrades") > 0;
+		ui_panel(_x, 656, 69, 50, _picked ? COL_HOT : (_over ? COL_OVER : (_open ? COL_LIFT : COL_DEEP)), 1, 14);
+		if (_open) { ui_label(_x + 34, 681, string(_i) + " in", u.bold, _picked ? COL_DEEP : COL_INK, fa_center); }
+		else {
+			ui_icon("lock", _x + 17, 681, 16, COL_DIM);
+			ui_label(_x + 43, 681, string(_i) + " in", u.small, COL_DIM, fa_center);
+		}
+	}
 	ui_button(923, 656, 280, 50, "Start day one", "play", "begin", "", "main");
 }
 function ui_option(_x, _y, _w, _h, _data, _picked, _kind, _arg, _icon = "") {

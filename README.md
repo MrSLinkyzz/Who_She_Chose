@@ -28,6 +28,7 @@ Click a place on the town map to see what you can do there. Click, Space or Ente
 | `scr_actions` | What you can do with each part of the day |
 | `scr_outcomes` | Results of watching, confronting and so on |
 | `scr_engine` | The rules: heat, conception, time, saving |
+| `scr_upgrades` | Permanent upgrades bought with Stag Points: prices, saving, effects |
 | `scr_ui` | Runs the interface: settings, input, what each button does |
 | `scr_ui_screens` | Main menu, new game, town map, scenes, ending |
 | `scr_ui_menus` | The pop-up menus |
