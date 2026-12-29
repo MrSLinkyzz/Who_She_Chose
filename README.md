@@ -6,7 +6,7 @@ A management game about natural selection, made in GameMaker. You are the last o
 
 Open `Who_She_Chose.yyp` in GameMaker and press Run (F5).
 
-Click a place on the town map to see what you can do there. Click, Space or Enter turns the page in a dialogue box, and number keys answer a scene. The buttons in the corner open the menus for her, the rivals, the others, you and the journal. Escape goes back one step, or pauses. F11 switches full screen. The game saves itself after every move. Full screen and master volume are in Settings, on the main menu and in the pause menu.
+Click a place on the town map to see what you can do there. Click, Space or Enter turns the page in a dialogue box, and number keys answer a scene. The buttons in the corner open the menus for her, the rivals, the others, you and the journal. Escape goes back one step, or pauses. F11 switches full screen. The game saves itself after every move. You can also keep up to six games of your own with Save and Load in the pause menu. Load is on the main menu too. Full screen and master volume are in Settings, on the main menu and in the pause menu.
 
 ## How it works
 

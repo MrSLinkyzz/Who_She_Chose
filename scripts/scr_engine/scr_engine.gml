@@ -709,27 +709,55 @@ function wsc_finish(s) {
 }
 
 // ----- Saving -----
+// The game being played is kept in WSC_SAVE_FILE after every move. Slots are the player's own saves.
 #macro WSC_SAVE_FILE "who_she_chose.json"
+#macro WSC_SLOTS 6
 
-function wsc_save(s) {
-	var _f = file_text_open_write(WSC_SAVE_FILE);
-	if (_f < 0) { return; }
-	file_text_write_string(_f, json_stringify(s));
+/// @desc Writes a game to a file. Returns whether it worked.
+function wsc_write(_file, _data) {
+	var _f = file_text_open_write(_file);
+	if (_f < 0) { return false; }
+	file_text_write_string(_f, json_stringify(_data));
 	file_text_close(_f);
+	return true;
 }
-/// @desc The saved game, or undefined if there is none that can be read.
-function wsc_load() {
-	if (!file_exists(WSC_SAVE_FILE)) { return undefined; }
-	var _f = file_text_open_read(WSC_SAVE_FILE);
+/// @desc What is in a file, or undefined if there is nothing that can be read.
+function wsc_read(_file) {
+	if (!file_exists(_file)) { return undefined; }
+	var _f = file_text_open_read(_file);
 	if (_f < 0) { return undefined; }
 	var _t = file_text_read_string(_f);
 	file_text_close(_f);
-	var _found = undefined;
 	try {
-		var _s = json_parse(_t);
-		if (is_struct(_s) && struct_exists(_s, "v") && _s.v == 1) { _found = _s; }
+		return json_parse(_t);
 	} catch (_error) {
 		show_debug_message("Save could not be read: " + string(_error));
 	}
-	return _found;
+	return undefined;
+}
+function wsc_is_game(_s) {
+	return is_struct(_s) && struct_exists(_s, "v") && _s.v == 1;
+}
+function wsc_save(s) { return wsc_write(WSC_SAVE_FILE, s); }
+/// @desc The game being played, or undefined.
+function wsc_load() {
+	var _s = wsc_read(WSC_SAVE_FILE);
+	return wsc_is_game(_s) ? _s : undefined;
+}
+function wsc_slot_file(_slot) { return "who_she_chose_slot_" + string(_slot) + ".json"; }
+/// @desc Saves to a slot, 1 to WSC_SLOTS, with the date to show in the menu. Returns whether it worked.
+function wsc_save_slot(s, _slot) {
+	var _months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+	var _minute = ((current_minute < 10) ? "0" : "") + string(current_minute);
+	var _when = string(current_day) + " " + _months[current_month - 1] + ", " + string(current_hour) + ":" + _minute;
+	return wsc_write(wsc_slot_file(_slot), { saved: _when, game: s });
+}
+/// @desc What a slot holds, { saved, game }, or undefined if it is empty.
+function wsc_load_slot(_slot) {
+	var _d = wsc_read(wsc_slot_file(_slot));
+	if (is_struct(_d) && struct_exists(_d, "game") && struct_exists(_d, "saved") && wsc_is_game(_d.game)) { return _d; }
+	return undefined;
+}
+function wsc_delete_slot(_slot) {
+	if (file_exists(wsc_slot_file(_slot))) { file_delete(wsc_slot_file(_slot)); }
 }

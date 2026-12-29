@@ -58,16 +58,17 @@ function ui_draw_title(u) {
 	ui_text(_mid, 60, "Who She Chose", u.logo, COL_INK, 2000, fa_center);
 	ui_text(_mid, 150, "A game about natural selection", u.body, COL_INK, 2000, fa_center);
 
-	var _x = _mid - 170;
+	var _x = _mid - 230;
 	var _y = 462;
 	if (is_struct(u.save)) {
-		ui_button(_x, _y, 340, 56, u.save.over ? "See your ending" : "Continue, day " + string(u.save.day), "play", "continue", "", "main");
-		ui_button(_x, _y + 70, 340, 56, "New game", "plus", "new");
+		ui_button(_x, _y, 460, 56, u.save.over ? "See your ending" : "Continue, day " + string(u.save.day), "play", "continue", "", "main");
+		ui_button(_x, _y + 70, 460, 56, "New game", "plus", "new");
 	} else {
-		ui_button(_x, _y, 340, 126, "I am 18 or older. Play", "play", "new", "", "main");
+		ui_button(_x, _y, 460, 126, "I am 18 or older. Play", "play", "new", "", "main");
 	}
-	ui_button(_x, _y + 140, 164, 56, "Settings", "settings", "menu", "settings");
-	ui_button(_x + 176, _y + 140, 164, 56, "Quit", "log-out", "quit");
+	ui_button(_x, _y + 140, 144, 56, "Load", "folder-open", "menu", "load");
+	ui_button(_x + 158, _y + 140, 144, 56, "Settings", "settings", "menu", "settings");
+	ui_button(_x + 316, _y + 140, 144, 56, "Quit", "log-out", "quit");
 	ui_text(_mid, 696, "For adults only. Contains infidelity, voyeurism, cuckolding and pregnancy. Everyone in it is an adult and makes their own choices. Nothing is shown graphically.", u.small, COL_INK, 760, fa_center);
 }
 

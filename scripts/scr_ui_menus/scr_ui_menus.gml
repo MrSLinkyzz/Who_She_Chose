@@ -5,7 +5,9 @@ function ui_draw_menu(u) {
 	switch (u.menu) {
 		case "pause": ui_menu_pause(u); return;
 		case "settings": ui_menu_settings(u); return;
-		case "restart": ui_menu_restart(u); return;
+		case "ask": ui_menu_ask(u); return;
+		case "save":
+		case "load": ui_menu_slots(u); return;
 	}
 	// The people and the journal share one window with tabs
 	var s = u.s;
@@ -245,14 +247,16 @@ function ui_menu_journal(u, _y) {
 	ui_label(683, _y + 528, "Page " + string(u.journal_page + 1) + " of " + string(_n), u.small, COL_DIM, fa_center);
 }
 
-// ----- Pause, settings and starting over -----
+// ----- Pause, settings and questions -----
 function ui_menu_pause(u) {
-	ui_card(493, 188, 380, 370);
-	ui_text(683, 214, "Paused", u.big, COL_INK, 400, fa_center);
-	ui_button(533, 286, 300, 56, "Resume", "play", "menu_close", "", "main");
-	ui_button(533, 356, 300, 56, "Settings", "settings", "menu", "settings");
-	ui_button(533, 426, 300, 56, "Main menu", "house", "title");
-	ui_label(683, 520, "Your game saves itself after every move.", u.small, COL_DIM, fa_center);
+	ui_card(493, 128, 380, 510);
+	ui_text(683, 154, "Paused", u.big, COL_INK, 400, fa_center);
+	ui_button(533, 226, 300, 56, "Resume", "play", "menu_close", "", "main");
+	ui_button(533, 296, 300, 56, "Save", "save", "menu", "save");
+	ui_button(533, 366, 300, 56, "Load", "folder-open", "menu", "load");
+	ui_button(533, 436, 300, 56, "Settings", "settings", "menu", "settings");
+	ui_button(533, 506, 300, 56, "Main menu", "house", "title");
+	ui_label(683, 600, "Your latest move is always kept too.", u.small, COL_DIM, fa_center);
 }
 function ui_menu_settings(u) {
 	ui_card(383, 158, 600, 432);
@@ -287,10 +291,49 @@ function ui_menu_settings(u) {
 	ui_disc(_tx + _knob, 428, (_near || u.dragging) ? 17 : 15, COL_INK);
 	ui_button(583, 494, 200, 54, "Done", "check", "menu_close", "", "main");
 }
-function ui_menu_restart(u) {
-	ui_card(433, 236, 500, 260);
-	ui_text(683, 266, "Start over?", u.big, COL_INK, 480, fa_center);
-	ui_text(683, 330, "Your current game will be replaced once you start day one.", u.body, COL_DIM, 420, fa_center);
-	ui_button(463, 414, 212, 54, "Keep playing", "x", "menu_close");
-	ui_button(691, 414, 212, 54, "Start over", "check", "setup", "", "main");
+/// @desc A question with two answers. See ui_ask.
+function ui_menu_ask(u) {
+	ui_card(433, 236, 500, 270);
+	ui_text(683, 266, u.ask.title, u.big, COL_INK, 480, fa_center);
+	ui_text(683, 326, u.ask.text, u.body, COL_DIM, 430, fa_center);
+	ui_button(463, 426, 212, 54, u.ask.no, "arrow-left", "menu_close");
+	ui_button(691, 426, 212, 54, u.ask.yes, "check", "yes", "", "main");
+}
+
+// ----- Save and load -----
+function ui_menu_slots(u) {
+	var _saving = u.menu == "save";
+	ui_hit(0, 0, UI_W, UI_H, "menu_close");
+	ui_hit(163, 76, 1040, 616, "nothing");
+	u.over_button = !point_in_rectangle(u.mx, u.my, 163, 76, 1203, 692);
+	ui_card(163, 76, 1040, 616);
+	ui_text(203, 100, _saving ? "Save game" : "Load game", u.big, COL_INK);
+	ui_button(1135, 96, 48, 44, "", "x", "menu_close", "", "dark");
+	for (var _i = 0; _i < WSC_SLOTS; _i++) {
+		ui_draw_slot(u, 203 + ((_i % 2) * 488), 168 + (floor(_i / 2) * 150), _i + 1, _saving);
+	}
+	var _note = _saving ? "Choose a slot. Continue on the main menu always has your latest move." : "Choose a game to go back to.";
+	ui_label(683, 652, (u.slot_note != "") ? u.slot_note : _note, u.body, (u.slot_note != "") ? COL_HOT : COL_DIM, fa_center, 960);
+}
+function ui_draw_slot(u, _x, _y, _slot, _saving) {
+	var _d = u.slots[_slot - 1];
+	var _used = is_struct(_d);
+	var _over = (_saving || _used) && ui_hit(_x, _y, 472, 134, _saving ? "slot_save" : "slot_load", _slot) > 0;
+	ui_panel(_x, _y, 472, 134, _over ? COL_OVER : (_used ? COL_LIFT : COL_DEEP), 1, 18);
+	if (!_used) {
+		ui_icon(_saving ? "plus" : "save", _x + 66, _y + 67, 34, _saving ? COL_HOT : COL_LINE);
+		ui_label(_x + 128, _y + 67, "Slot " + string(_slot) + ", empty", u.body, COL_DIM);
+		return;
+	}
+	var g = _d.game;
+	ui_face("her", _x + 66, _y + 67, 96);
+	ui_label(_x + 128, _y + 30, g.name + " and " + g.her_name, u.bold, COL_INK, fa_left, 270);
+	var _line = g.over ? "Finished: " + g.ending.title : "Day " + string(g.day) + " of " + string(g.days) + ", " + string_lower(global.wsc_phases[g.phase]);
+	ui_label(_x + 128, _y + 56, _line, u.body, COL_INK, fa_left, 320);
+	ui_icon("heart", _x + 137, _y + 82, 17, COL_ROSE);
+	var _w = ui_label(_x + 152, _y + 82, string(round(g.bond)), u.small, COL_INK);
+	ui_icon("coins", _x + 176 + _w, _y + 82, 17, COL_GOLD);
+	ui_label(_x + 191 + _w, _y + 82, "$" + string(g.money), u.small, COL_INK);
+	ui_label(_x + 128, _y + 108, "Slot " + string(_slot) + ", saved " + _d.saved, u.small, COL_DIM);
+	ui_button(_x + 416, _y + 12, 42, 40, "", "trash-2", "slot_delete", _slot, "dark");
 }

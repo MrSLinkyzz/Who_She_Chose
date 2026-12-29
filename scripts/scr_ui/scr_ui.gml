@@ -13,7 +13,8 @@ function ui_start() {
 	randomize();
 	global.ui = {
 		// where we are: a screen, a place menu on the map, and a pop-up menu over everything
-		screen: "title", sheet: "", menu: "", menu_back: "",
+		screen: "title", sheet: "", menu: "", menu_back: [],
+		ask: { title: "", text: "", no: "", yes: "", kind: "", arg: "" }, slots: [], slot_note: "",
 		save: undefined, s: undefined, scene: undefined,
 		logo: font_add("YoungSerif.ttf", 108, false, false, 32, 255),
 		big: font_add("YoungSerif.ttf", 66, false, false, 32, 255),
@@ -150,9 +151,8 @@ function ui_clicked(_kind, _arg) {
 		case "sheet": u.sheet = _arg; if (_arg != "") { u.sheet_in = 0; } break;
 		// pop-up menus
 		case "menu":
-			u.menu_back = (_arg == "settings") ? u.menu : "";
-			u.menu = _arg;
-			u.menu_in = 0;
+			ui_open_menu(u, _arg);
+			if (_arg == "save" || _arg == "load") { ui_read_slots(u); }
 			if (_arg == "journal") { ui_make_journal(u); }
 			break;
 		case "tab":
@@ -160,8 +160,7 @@ function ui_clicked(_kind, _arg) {
 			if (_arg == "journal") { ui_make_journal(u); }
 			break;
 		case "menu_close":
-			u.menu = u.menu_back;
-			u.menu_back = "";
+			u.menu = (array_length(u.menu_back) > 0) ? array_pop(u.menu_back) : "";
 			u.dragging = false;
 			break;
 		case "older": u.journal_page = min(u.journal_page + 1, max(0, array_length(u.journal) - 1)); break;
@@ -178,10 +177,45 @@ function ui_clicked(_kind, _arg) {
 			ui_read(u, false);
 			break;
 		case "new":
-			if (is_struct(u.save) && !u.save.over) { u.menu = "restart"; u.menu_back = ""; u.menu_in = 0; }
+			if (is_struct(u.save) && !u.save.over) {
+				ui_ask(u, "Start over?", "Your current game will be replaced once you start day one. Save it to a slot first if you want to keep it.", "Go back", "Start over", "setup", "");
+			}
 			else { ui_go("setup"); }
 			break;
 		case "setup": ui_go("setup"); break;
+		// saving and loading
+		case "yes":
+			ui_clicked("menu_close", "");
+			ui_clicked(u.ask.kind, u.ask.arg);
+			break;
+		case "slot_save":
+			if (is_struct(u.slots[_arg - 1])) { ui_ask(u, "Replace this save?", "Slot " + string(_arg) + " already holds a game. Saving here replaces it.", "Go back", "Replace", "slot_save_now", _arg); }
+			else { ui_clicked("slot_save_now", _arg); }
+			break;
+		case "slot_save_now":
+			var _worked = wsc_save_slot(u.s, _arg);
+			ui_read_slots(u);
+			u.slot_note = _worked ? "Saved in slot " + string(_arg) + "." : "The game could not be saved. Is the disk full?";
+			break;
+		case "slot_load":
+			if (ui_game_is_kept(u)) { ui_clicked("slot_load_now", _arg); }
+			else { ui_ask(u, "Load this game?", "Your current game is not in a save slot, and loading replaces it.", "Go back", "Load", "slot_load_now", _arg); }
+			break;
+		case "slot_load_now":
+			var _found = wsc_load_slot(_arg);
+			if (is_undefined(_found)) { ui_read_slots(u); u.slot_note = "That save could not be read."; break; }
+			u.s = _found.game;
+			u.save = u.s;
+			wsc_save(u.s);
+			ui_go(u.s.over ? "ending" : "game");
+			ui_read(u, false);
+			break;
+		case "slot_delete": ui_ask(u, "Delete this save?", "The game in slot " + string(_arg) + " will be gone for good.", "Go back", "Delete", "slot_delete_now", _arg); break;
+		case "slot_delete_now":
+			wsc_delete_slot(_arg);
+			ui_read_slots(u);
+			u.slot_note = "Slot " + string(_arg) + " is empty now.";
+			break;
 		case "quit": game_end(); break;
 		// new game form
 		case "field": u.field = _arg; keyboard_string = u.names[$ _arg]; break;
@@ -198,12 +232,39 @@ function ui_clicked(_kind, _arg) {
 			break;
 	}
 }
+/// @desc Opens a pop-up menu. Closing it goes back to the one it was opened from.
+function ui_open_menu(u, _menu) {
+	if (u.menu != "") { array_push(u.menu_back, u.menu); }
+	u.menu = _menu;
+	u.menu_in = 0;
+}
+/// @desc Asks before doing something. _kind and _arg are the click that follows a yes.
+function ui_ask(u, _title, _text, _no, _yes, _kind, _arg) {
+	u.ask = { title: _title, text: _text, no: _no, yes: _yes, kind: _kind, arg: _arg };
+	ui_open_menu(u, "ask");
+}
+function ui_read_slots(u) {
+	u.slots = [];
+	u.slot_note = "";
+	for (var _i = 1; _i <= WSC_SLOTS; _i++) { array_push(u.slots, wsc_load_slot(_i)); }
+}
+/// @desc Would nothing be lost if the current game were replaced?
+function ui_game_is_kept(u) {
+	if (!is_struct(u.save) || u.save.over) { return true; }
+	for (var _i = 0; _i < array_length(u.slots); _i++) {
+		if (!is_struct(u.slots[_i])) { continue; }
+		var _g = u.slots[_i].game;
+		if (_g.rng == u.save.rng && _g.day == u.save.day && _g.phase == u.save.phase && array_length(_g.log) == array_length(u.save.log)
+			&& array_length(_g.queue) == array_length(u.save.queue)) { return true; }
+	}
+	return false;
+}
 function ui_go(_screen) {
 	var u = global.ui;
 	u.screen = _screen;
 	u.sheet = "";
 	u.menu = "";
-	u.menu_back = "";
+	u.menu_back = [];
 	u.field = "";
 	u.dragging = false;
 	u.float_time = 0;
