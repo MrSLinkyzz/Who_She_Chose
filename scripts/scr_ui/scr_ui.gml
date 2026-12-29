@@ -98,10 +98,17 @@ function ui_step() {
 		if (_turn != 0) { ui_set_volume(u.settings.volume + _turn); ui_save_settings(); }
 	}
 	if (u.screen == "setup" && u.field != "") {
-		// Typing a name
+		// Typing a name. Some keyboards put the tab itself in the text
+		keyboard_string = string_replace_all(keyboard_string, "\t", "");
 		if (string_length(keyboard_string) > 12) { keyboard_string = string_copy(keyboard_string, 1, 12); }
 		u.names[$ u.field] = keyboard_string;
 		if (keyboard_check_pressed(vk_enter)) { u.field = ""; }
+		else if (keyboard_check_pressed(vk_tab)) {
+			// Tab goes to the next box and Shift + Tab to the one before
+			var _boxes = ["you", "line", "her"];
+			var _turn_to = array_get_index(_boxes, u.field) + (keyboard_check(vk_shift) ? 2 : 1);
+			ui_clicked("field", _boxes[_turn_to % 3]);
+		}
 	}
 	else if (u.screen == "game" && u.menu == "") {
 		if (keyboard_check_pressed(vk_space) || keyboard_check_pressed(vk_enter)) { ui_clicked("next", ""); }
@@ -232,7 +239,7 @@ function ui_clicked(_kind, _arg) {
 		case "buy":
 			var _up = global.wsc_upgrades[$ _arg];
 			var _next = _up.next[u.mine.owned[$ _arg]];
-			ui_ask(u, "Unlock " + _next + "?", "This costs " + string(wsc_upgrade_cost(u.mine, _arg)) + " Stag Points. It is yours for good, in every new game.", "Go back", "Unlock", "buy_now", _arg);
+			ui_ask(u, "Unlock " + _next + "?", "This costs " + string(wsc_upgrade_cost(u.mine, _arg)) + " Gene Points. It is yours for good, in every new game.", "Go back", "Unlock", "buy_now", _arg);
 			break;
 		case "buy_now":
 			var _got = wsc_buy_upgrade(u.mine, _arg);

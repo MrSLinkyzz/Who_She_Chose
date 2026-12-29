@@ -47,6 +47,7 @@ The pictures are drawn by scripts in `tools/art`, so new ones come out in the sa
 
 - `portraits.mjs` draws the people. To add one, add an entry to `C`.
 - `town.mjs` draws the town at three times of day. Its helpers for trees, hedges, clouds, roofs and walls can be reused for new places. Do not move the buildings without also moving their hit boxes at the top of `scr_ui_screens`.
+- `icons.mjs` draws the game's own icons: solid white shapes that still read at 20 pixels.
 - `node build.mjs --preview` draws to `tools/art/out`. `node build.mjs` also writes the images into `spr_face` and `spr_town`. Run `npm install` in `tools/art` first.
 - A new person also needs a new frame at the end of `spr_face`, added in GameMaker, and their name at the end of `global.ui_faces` in `scr_ui_kit`.
 

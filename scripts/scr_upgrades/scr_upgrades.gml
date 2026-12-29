@@ -1,10 +1,10 @@
-// Permanent upgrades, bought with Stag Points in the main menu. They are kept in a file of their
+// Permanent upgrades, bought with Gene Points in the main menu. They are kept in a file of their
 // own, so they carry over to every new game and no save can undo them.
 //
 // To add an upgrade, add an entry to wsc_upgrades and its name to wsc_upgrade_ids.
-//   costs: the price of each level, in Stag Points
+//   costs: the price of each level, in Gene Points
 //   steps: what each level is called, starting with what everybody has from the start
-// Nothing gives Stag Points yet. To give some, add to global.ui.mine.points and call
+// Nothing gives Gene Points yet. To give some, add to global.ui.mine.points and call
 // wsc_save_upgrades(global.ui.mine).
 
 #macro WSC_UPGRADE_FILE "who_she_chose_upgrades.json"

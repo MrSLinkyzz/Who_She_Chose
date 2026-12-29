@@ -1,7 +1,7 @@
 # Credits
 
 - Fonts: Young Serif and Figtree, under the SIL Open Font License. The licence texts are in `datafiles`.
-- Icons (`spr_icon`): Lucide, under the licence below.
+- Icons (`spr_icon`): Lucide, under the licence below, except the DNA helix, which was drawn for this game.
 - The town and the portraits were drawn for this game.
 
 ## Lucide licence

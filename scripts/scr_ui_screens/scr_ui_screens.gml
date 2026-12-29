@@ -68,7 +68,7 @@ function ui_draw_title(u) {
 		ui_button(_x, _y, 460, 126, "I am 18 or older. Play", "play", "new", "", "main");
 	}
 	ui_button(_mid - 324, _y + 140, 152, 56, "Load", "folder-open", "menu", "load");
-	ui_button(_mid - 160, _y + 140, 152, 56, "Upgrades", "gem", "menu", "upgrades");
+	ui_button(_mid - 160, _y + 140, 152, 56, "Upgrades", "dna", "menu", "upgrades");
 	ui_button(_mid + 8, _y + 140, 152, 56, "Settings", "settings", "menu", "settings");
 	ui_button(_mid + 172, _y + 140, 152, 56, "Quit", "log-out", "quit");
 	ui_text(_mid, 696, "For adults only. Contains infidelity, voyeurism, cuckolding and pregnancy. Everyone in it is an adult and makes their own choices. Nothing is shown graphically.", u.small, COL_INK, 760, fa_center);
