@@ -36,6 +36,7 @@ function ui_start() {
 		days: 112, pressure: "standard", picks: {},
 		// permanent upgrades, shared by every game
 		mine: wsc_load_upgrades(), shop_note: "",
+		phone: ui_new_phone(),
 		journal: [], journal_page: 0,
 		settings: ui_load_settings(), dragging: false
 	};
@@ -92,6 +93,7 @@ function ui_step() {
 	if (keyboard_check_pressed(vk_f11)) { ui_set_fullscreen(!u.settings.fullscreen); }
 	if (keyboard_check_pressed(vk_escape)) { ui_escape(u); return; }
 
+	if (u.menu == "phone") { ui_phone_step(u); }
 	if (u.menu == "settings") {
 		var _turn = 0;
 		if (keyboard_check_pressed(vk_right)) { _turn = 0.05; }
@@ -135,6 +137,7 @@ function ui_move(u) {
 	u.typed = min(string_length(u.page_text), u.typed + 2.5);
 	if (u.banner > 0) { u.banner -= 1; }
 	if (u.float_time > 0) { u.float_time -= 1; }
+	if (u.phone.toast_time > 0 && u.menu == "" && !is_struct(u.scene)) { u.phone.toast_time -= 1; }
 	// The main menu goes slowly through the day
 	if (u.screen == "title" && u.time % 540 == 0) { ui_set_town(u, (u.town + 1) % 3); }
 }
@@ -146,13 +149,15 @@ function ui_set_town(u, _phase) {
 }
 /// @desc Escape goes back one step.
 function ui_escape(u) {
-	if (u.menu != "") { ui_clicked("menu_close", ""); }
+	if (u.menu == "phone" && u.phone.app != "home") { ui_clicked("phone_back", ""); }
+	else if (u.menu != "") { ui_clicked("menu_close", ""); }
 	else if (u.screen == "setup" || u.screen == "ending") { ui_clicked("title", ""); }
 	else if (u.sheet != "") { ui_clicked("sheet", ""); }
 	else if (u.screen == "game") { ui_clicked("menu", "pause"); }
 }
 function ui_clicked(_kind, _arg) {
 	var u = global.ui;
+	if (ui_phone_clicked(u, _kind, _arg)) { return; }
 	switch (_kind) {
 		// playing
 		case "act": ui_play("act", _arg); break;
@@ -167,6 +172,7 @@ function ui_clicked(_kind, _arg) {
 			if (_arg == "upgrades") { u.shop_note = ""; }
 			if (_arg == "save" || _arg == "load") { ui_read_slots(u); }
 			if (_arg == "journal") { ui_make_journal(u); }
+			if (_arg == "phone") { u.phone.app = "home"; }
 			break;
 		case "tab":
 			u.menu = _arg;
@@ -298,6 +304,7 @@ function ui_go(_screen) {
 	u.dragging = false;
 	u.float_time = 0;
 	u.banner = 0;
+	u.phone = ui_new_phone();
 	if (_screen == "game" || _screen == "ending") { ui_set_town(u, (_screen == "ending" && u.s.ending.success) ? 0 : u.s.phase); }
 }
 function ui_name(_text, _fallback) {
@@ -312,11 +319,13 @@ function ui_play(_how, _arg) {
 	var _before = ui_snapshot(s);
 	var _when = (s.day * 3) + s.phase;
 	var _stage = s.stage;
+	var _texts = s.phone.count;
 	if (_how == "act") { wsc_act(s, _arg); }
 	if (_how == "choice") { wsc_choose(s, _arg); }
 	if (_how == "skip") { wsc_skip_day(s); }
 	ui_float_changes(u, _before, ui_snapshot(s));
 	ui_after_move((s.day * 3) + s.phase != _when);
+	if (s.phone.count > _texts && !s.over) { ui_phone_ring(u); }
 	if (s.stage > _stage && !s.over) {
 		u.banner = 150;
 		u.banner_text = (s.stage == 2) ? "Married to " + s.her_name : "Dating " + s.her_name;

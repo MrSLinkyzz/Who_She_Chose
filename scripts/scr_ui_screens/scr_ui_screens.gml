@@ -24,7 +24,10 @@ global.ui_action_icons = {
 	shift: "hammer", push: "trending-up", lift: "dumbbell", spar: "swords", mingle: "sparkles", noor: "beer",
 	tour: "music", ines: "coffee", gossip: "venetian-mask", jonah: "user", gift: "gift", suit: "shirt",
 	read: "utensils", clinic: "stethoscope", test: "test-tube", tess: "hammer", tip: "file-warning",
-	follow: "footprints", winback: "heart", wait: "hourglass"
+	follow: "footprints", winback: "heart", wait: "hourglass",
+	pal_dorian: "dumbbell", pal_victor: "utensils", pal_eli: "beer", pal_jonah: "coffee",
+	num_her: "smartphone", num_dorian: "smartphone", num_victor: "smartphone", num_eli: "smartphone",
+	num_tess: "smartphone", num_noor: "smartphone", num_ines: "smartphone"
 };
 // Scenes that are about somebody other than her
 global.ui_scene_faces = {
@@ -157,6 +160,7 @@ function ui_draw_game(u) {
 		u.tier = 1;
 		ui_draw_scene(u, s);
 	}
+	ui_draw_toast(u, s);
 	ui_draw_banner(u);
 	ui_draw_floats(u);
 }
@@ -303,17 +307,18 @@ function ui_draw_more(u, _x, _y, _more) {
 	if (_more) { ui_icon("chevron-right", _x + (sin(u.time / 10) * 3), _y, 24, COL_HOT); }
 }
 function ui_draw_dock(u, s) {
-	var _tabs = ["her", "rivals", "others", "you", "journal"];
-	var _icons = ["heart", "swords", "users", "user", "book-open"];
-	var _names = [s.her_name, "Rivals", "Others", "You", "Journal"];
-	for (var _i = 0; _i < 5; _i++) {
-		var _x = 860 + (_i * 99);
-		var _state = ui_hit(_x, 600, 92, 84, "menu", _tabs[_i]);
+	var _tabs = ["phone", "her", "rivals", "others", "you", "journal"];
+	var _icons = ["smartphone", "heart", "swords", "users", "user", "book-open"];
+	var _names = ["Phone", s.her_name, "Rivals", "Others", "You", "Journal"];
+	for (var _i = 0; _i < 6; _i++) {
+		var _x = 860 + (_i * 82.4);
+		var _state = ui_hit(_x, 600, 76, 84, "menu", _tabs[_i]);
 		var _drop = (_state == 2) ? 4 : 0;
-		ui_panel(_x, 605, 92, 84, COL_DEEP, 1, 16);
-		ui_panel(_x, 600 + _drop, 92, 84, (_state > 0) ? COL_OVER : COL_LIFT, 1, 16);
-		ui_icon(_icons[_i], _x + 46, 632 + _drop, 32, (_state > 0) ? COL_HOT : COL_INK);
-		ui_label(_x + 46, 666 + _drop, _names[_i], u.small, COL_INK, fa_center, 82);
+		ui_panel(_x, 605, 76, 84, COL_DEEP, 1, 16);
+		ui_panel(_x, 600 + _drop, 76, 84, (_state > 0) ? COL_OVER : COL_LIFT, 1, 16);
+		ui_icon(_icons[_i], _x + 38, 632 + _drop, 32, (_state > 0) ? COL_HOT : COL_INK);
+		ui_label(_x + 38, 666 + _drop, _names[_i], u.small, COL_INK, fa_center, 70);
+		if (_i == 0) { ui_badge(_x + 66, 608 + _drop, wsc_unread(s)); }
 	}
 	ui_button(860, 702, 488, 46, "Let the rest of the day go by", "fast-forward", "skip", "", "dark");
 }

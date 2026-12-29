@@ -4,7 +4,7 @@
 //   choices:     label, hint, cond (when it is offered), text, fx, run
 //                check { trait, dc } rolls against a trait and then uses ok or fail
 //   fx:          bond trust taste suspicion energy money body charm status care,
-//                heat { rival: n }  side { woman: n }  deter { rival: days }
+//                heat { rival: n }  pal { rival: n }  side { woman: n }  deter { rival: days }
 //   title, text and label can have a version for each stage: text0 for friends, text1 for dating.
 //   from, upto:  the stages a scene or a choice belongs to. 0 friends, 1 dating, 2 married.
 //   day, from_end: fixed dates.  is_random, when_ok: may turn up on any night.

@@ -368,6 +368,7 @@ wsc_add_action("spar", "gym", "Challenge Dorian", "", {
 		}
 		wsc_add_heat(s, "dorian", 4);
 		wsc_train(s, "body", 4);
+		wsc_give_number(s, "dorian");
 		return "He is careful with you, and it shows. You go home with a split lip and his number, in case you feel dizzy.";
 	}
 });
@@ -562,6 +563,74 @@ wsc_add_action("winback", "out", "Go and see her", "You could still mend it", {
 		]);
 	}
 });
+
+// ----- Friends, and their numbers -----
+wsc_add_action("pal_dorian", "gym", "Train with Dorian", "Get to know him", {
+	cost: 14,
+	cond: function(s) { return wsc_available(s, "dorian"); },
+	need: function(s) { return wsc_rival_about(s, "dorian") ? "" : "He is out"; },
+	run: function(s) { wsc_train(s, "body", 2); return wsc_pal_time(s, "dorian"); }
+});
+wsc_add_action("pal_victor", "office", "Have lunch with Victor", "Get to know him", {
+	cost: 12,
+	money: 15,
+	phases: [0, 1],
+	cond: function(s) { return wsc_is_workday(s) && wsc_available(s, "victor"); },
+	need: function(s) { return wsc_rival_about(s, "victor") ? "" : "He is out"; },
+	run: function(s) { wsc_train(s, "status", 2); return wsc_pal_time(s, "victor"); }
+});
+wsc_add_action("pal_eli", "bar", "Buy Eli a drink", "Get to know him", {
+	cost: 12,
+	money: 8,
+	phases: [2],
+	cond: function(s) { return wsc_available(s, "eli"); },
+	need: function(s) { return wsc_rival_about(s, "eli") ? "" : "He is out"; },
+	run: function(s) { wsc_train(s, "charm", 2); return wsc_pal_time(s, "eli"); }
+});
+wsc_add_action("pal_jonah", "cafe", "Coffee with Jonah", "Catch up with him", {
+	cost: 10,
+	money: 5,
+	phases: [1],
+	cond: function(s) { return wsc_available(s, "jonah"); },
+	need: function(s) { return wsc_rival_about(s, "jonah") ? "" : "He is out"; },
+	run: function(s) { wsc_train(s, "care", 2); return wsc_pal_time(s, "jonah"); }
+});
+
+/// @desc Asking for somebody's number. It is free, and it works once they like you enough.
+function wsc_add_number(_who, _place, _phases, _label, _cond, _need, _run) {
+	wsc_add_action("num_" + _who, _place, _label, "So that you can text each other", { free: true, phases: _phases, cond: _cond, need: _need, run: _run });
+}
+wsc_add_number("her", "with", [0, 1, 2], "Ask for her number",
+	function(s) { return !wsc_has_number(s, "her") && (wsc_her_home(s) || wsc_she_is_out(s)); },
+	function(s) { return wsc_number_need(s, "her"); },
+	function(s) {
+		wsc_give_number(s, "her");
+		return "\"I was wondering when you'd ask,\" says {her}. She types it in herself, and puts a small anchor after her name.";
+	});
+wsc_add_number("dorian", "gym", [0, 1, 2], "Ask Dorian for his number",
+	function(s) { return !wsc_has_number(s, "dorian") && wsc_available(s, "dorian"); },
+	function(s) { return wsc_rival_about(s, "dorian") ? wsc_number_need(s, "dorian") : "He is out"; },
+	function(s) { wsc_give_number(s, "dorian"); return "Dorian writes it on your hand in marker, in very large figures. \"So you've no excuse,\" he says."; });
+wsc_add_number("victor", "office", [0, 1], "Ask Victor for his number",
+	function(s) { return wsc_is_workday(s) && !wsc_has_number(s, "victor") && wsc_available(s, "victor"); },
+	function(s) { return wsc_rival_about(s, "victor") ? wsc_number_need(s, "victor") : "He is out"; },
+	function(s) { wsc_give_number(s, "victor"); return "Victor gives you a card, takes it back, and writes another number on it by hand. \"That one I answer,\" he says."; });
+wsc_add_number("eli", "bar", [2], "Ask Eli for his number",
+	function(s) { return !wsc_has_number(s, "eli") && wsc_available(s, "eli"); },
+	function(s) { return wsc_rival_about(s, "eli") ? wsc_number_need(s, "eli") : "He is out"; },
+	function(s) { wsc_give_number(s, "eli"); return "Eli sings it to you, to the tune of something you half know. You are annoyed to find that you will never forget it."; });
+wsc_add_number("tess", "nextdoor", [0, 1, 2], "Ask Tess for her number",
+	function(s) { return !wsc_has_number(s, "tess"); },
+	function(s) { return wsc_number_need(s, "tess"); },
+	function(s) { wsc_give_number(s, "tess"); return "\"You live nine metres away,\" says Tess. She gives it to you anyway, in carpenter's pencil on an offcut of oak."; });
+wsc_add_number("noor", "bar", [2], "Ask Noor for her number",
+	function(s) { return !wsc_has_number(s, "noor"); },
+	function(s) { return wsc_number_need(s, "noor"); },
+	function(s) { wsc_give_number(s, "noor"); return "Noor writes it on a beer mat and holds on to her side of it for a second. \"Not before noon,\" she says."; });
+wsc_add_number("ines", "cafe", [1], "Ask Ines for her number",
+	function(s) { return !wsc_has_number(s, "ines"); },
+	function(s) { return wsc_number_need(s, "ines"); },
+	function(s) { wsc_give_number(s, "ines"); return "\"Is this about {her}?\" says Ines. She gives it to you before you have worked out the answer."; });
 
 wsc_add_action("wait", "out", "Let it pass", "Do nothing. That is allowed", {
 	run: function(s) {

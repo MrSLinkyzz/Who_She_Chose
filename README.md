@@ -6,7 +6,7 @@ A management game about natural selection, made in GameMaker. You are the last o
 
 Open `Who_She_Chose.yyp` in GameMaker and press Run (F5).
 
-Click a place on the town map to see what you can do there. Click, Space or Enter turns the page in a dialogue box, and number keys answer a scene. The buttons in the corner open the menus for her, the rivals, the others, you and the journal. Escape goes back one step, or pauses. F11 switches full screen. The game saves itself after every move. You can also keep up to six games of your own with Save and Load in the pause menu. Load is on the main menu too. Full screen and master volume are in Settings, on the main menu and in the pause menu.
+Click a place on the town map to see what you can do there. Click, Space or Enter turns the page in a dialogue box, and number keys answer a scene. The buttons in the corner open your phone and the menus for her, the rivals, the others, you and the journal. Escape goes back one step, or pauses. F11 switches full screen. The game saves itself after every move. You can also keep up to six games of your own with Save and Load in the pause menu. Load is on the main menu too. Full screen and master volume are in Settings, on the main menu and in the pause menu.
 
 ## How it works
 
@@ -16,6 +16,7 @@ Click a place on the town map to see what you can do there. Click, Space or Ente
 - Conception is decided on ovulation day. Everyone who was with her in the five days before competes on timing, fertility and how much she wants him.
 - She tells you her plans each day. Once she is close to a rival, some of them are lies. Follow her, look at her phone or ask Ines.
 - Watching raises its own stat, which opens an arrangement with terms, inviting rivals, and giving up your chance on purpose. It also gives you a short fertility boost.
+- Your phone has messages and a store. Get friendly enough with somebody, rivals included, and you can ask for their number. Then they text you now and then, and you can text them once a day. It takes no time.
 - Three side characters offer other ways to have an heir, at some risk.
 - There are 14 endings, and doing nothing leads to some of them.
 
@@ -28,10 +29,14 @@ Click a place on the town map to see what you can do there. Click, Space or Ente
 | `scr_actions` | What you can do with each part of the day |
 | `scr_outcomes` | Results of watching, confronting and so on |
 | `scr_engine` | The rules: heat, conception, time, saving |
+| `scr_phone` | The phone's rules: numbers, messages, orders |
+| `scr_texts` | What everybody writes, and what you can write back. Add new texts here |
+| `scr_store` | What the phone's store sells. It is empty for now, and the top of the file shows how to add an item |
 | `scr_upgrades` | Permanent upgrades bought with Gene Points (starting traits, starting Watching and penis size): prices, saving, effects |
 | `scr_ui` | Runs the interface: settings, input, what each button does |
 | `scr_ui_screens` | Main menu, new game, town map, scenes, ending |
 | `scr_ui_menus` | The pop-up menus |
+| `scr_ui_phone` | The phone: home screen, messages, store |
 | `scr_ui_kit` | Panels, buttons, text, icons |
 | `Sprites/Interface` | The town, the portraits, the icons and the panel shapes |
 | `obj_game` | Runs the game. It is the only object, and sits in `Room1` |

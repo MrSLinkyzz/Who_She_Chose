@@ -1,0 +1,321 @@
+// The smartphone: its home screen, the messages and the store. The rules are in scr_phone.
+// To add an app, add it to global.ui_apps and draw it in ui_menu_phone.
+
+#macro COL_SEA make_colour_rgb(38, 166, 154)
+#macro COL_SEA_LOW make_colour_rgb(16, 78, 78)
+#macro UI_TALK_WAIT 70
+
+global.ui_apps = [
+	{ key: "texts", name: "Messages", icon: "message-circle" },
+	{ key: "store", name: "Limpopo", icon: "shopping-basket" }
+];
+
+function ui_new_phone() {
+	return {
+		app: "home", who: "her", back: 0, wait: 0, category: "all", page: 0, note: "",
+		// a text that has just come in, shown over the town for a moment
+		toast: "", toast_time: 0
+	};
+}
+/// @desc What a click on the phone does. Returns false if the click was not for the phone.
+function ui_phone_clicked(u, _kind, _arg) {
+	var p = u.phone;
+	switch (_kind) {
+		case "app":
+			p.app = _arg;
+			p.page = 0;
+			p.note = "";
+			return true;
+		case "chat":
+			p.app = "chat";
+			p.who = _arg;
+			p.back = 0;
+			p.wait = 0;
+			if (u.s.phone.people[$ _arg].unread > 0) {
+				u.s.phone.people[$ _arg].unread = 0;
+				wsc_save(u.s);
+			}
+			return true;
+		case "toast":
+			p.toast_time = 0;
+			ui_open_menu(u, "phone");
+			ui_phone_clicked(u, "chat", p.toast);
+			return true;
+		case "phone_back": p.app = (p.app == "chat") ? "texts" : "home"; return true;
+		case "chat_older": p.back = min(p.back + 1, max(0, array_length(u.s.phone.people[$ p.who].chat) - 1)); return true;
+		case "chat_newer": p.back = max(0, p.back - 1); return true;
+		case "send":
+			var _before = ui_snapshot(u.s);
+			if (!wsc_text_send(u.s, p.who, _arg)) { return true; }
+			ui_float_changes(u, _before, ui_snapshot(u.s));
+			p.back = 0;
+			p.wait = UI_TALK_WAIT;
+			wsc_save(u.s);
+			return true;
+		case "shop_category": p.category = _arg; p.page = 0; p.note = ""; return true;
+		case "shop_more": p.page += 1; return true;
+		case "shop_back": p.page = max(0, p.page - 1); return true;
+		case "shop_buy":
+			p.note = wsc_buy(u.s, _arg) ? "Your parcel is on its way." : "That could not be bought.";
+			wsc_save(u.s);
+			return true;
+	}
+	return false;
+}
+/// @desc Once a step, while the phone is open.
+function ui_phone_step(u) {
+	var p = u.phone;
+	if (p.wait > 0) { p.wait -= 1; }
+	if (p.app != "chat") { return; }
+	if (mouse_wheel_up()) { ui_phone_clicked(u, "chat_older", ""); }
+	if (mouse_wheel_down()) { ui_phone_clicked(u, "chat_newer", ""); }
+	if (p.wait > 0) { return; }
+	var _list = wsc_text_options(u.s, p.who).list;
+	for (var _n = 1; _n <= array_length(_list); _n++) {
+		if (keyboard_check_pressed(ord(string(_n)))) { ui_clicked("send", _list[_n - 1].index); return; }
+	}
+}
+/// @desc Shows the newest text over the town.
+function ui_phone_ring(u) {
+	u.phone.toast = u.s.phone.latest;
+	u.phone.toast_time = 420;
+}
+function ui_draw_toast(u, s) {
+	var p = u.phone;
+	if (p.toast_time <= 0 || is_struct(u.scene)) { return; }
+	var _chat = s.phone.people[$ p.toast].chat;
+	if (s.phone.people[$ p.toast].unread == 0) { p.toast_time = 0; return; }
+	var _a = min(1, p.toast_time / 20);
+	var _y = 78 - (max(0, p.toast_time - 408) * 4);
+	var _over = ui_hit(14, _y, 366, 64, "toast") > 0;
+	ui_card(14, _y, 366, 64, _over ? COL_OVER : COL_BG, _a, 18);
+	ui_face(p.toast, 48, _y + 32, 46, _a);
+	ui_label(80, _y + 21, wsc_person_name(s, p.toast), u.bold, COL_HOT, fa_left, 200, _a);
+	ui_label(80, _y + 44, _chat[array_length(_chat) - 1].text, u.small, COL_INK, fa_left, 286, _a);
+	ui_icon("message-circle", 356, _y + 21, 18, COL_DIM, _a);
+}
+/// @desc A small round number, such as how many texts are unread.
+function ui_badge(_x, _y, _n) {
+	if (_n <= 0) { return; }
+	ui_disc(_x, _y, 12, COL_ROSE);
+	ui_label(_x, _y, string(min(_n, 9)), global.ui.small, COL_DEEP, fa_center);
+}
+
+// ----- The phone itself -----
+function ui_menu_phone(u, s) {
+	var p = u.phone;
+	var _x = 463;
+	var _y = 16 + ((1 - u.menu_in) * 60);
+	ui_hit(0, 0, UI_W, UI_H, "menu_close");
+	ui_hit(_x, _y, 440, 736, "nothing");
+	u.over_button = !point_in_rectangle(u.mx, u.my, _x, _y, _x + 440, _y + 736);
+	ui_nine(spr_shadow, 64, _x - 26, _y - 18, 492, 788, 60, c_white, 0.8);
+	ui_panel(_x, _y, 440, 736, COL_LINE, 1, 46);
+	ui_panel(_x + 3, _y + 3, 434, 730, make_colour_rgb(18, 2, 8), 1, 43);
+	// The screen: 412 wide, and 24 at the top for the time
+	_x += 14;
+	_y += 14;
+	ui_panel(_x, _y, 412, 708, (p.app == "home") ? COL_PLUM : COL_BG, 1, 32);
+	ui_label(_x + 28, _y + 18, wsc_at(["08:30", "13:15", "19:40"], s.phase), u.small, COL_INK);
+	ui_label(_x + 384, _y + 18, "Day " + string(s.day), u.small, COL_INK, fa_right);
+	switch (p.app) {
+		case "home": ui_phone_home(u, s, _x, _y); break;
+		case "texts": ui_phone_texts(u, s, _x, _y); break;
+		case "chat": ui_phone_chat(u, s, _x, _y); break;
+		case "store": ui_phone_store(u, s, _x, _y); break;
+	}
+	// The bar at the bottom goes home, and closes the phone from there
+	var _bar = ui_hit(_x + 116, _y + 686, 180, 22, (p.app == "home") ? "menu_close" : "app", "home") > 0;
+	ui_panel(_x + 136, _y + 694, 140, 5, _bar ? COL_HOT : COL_INK, 1, 2);
+	ui_draw_floats(u);
+}
+function ui_phone_home(u, s, _x, _y) {
+	ui_label(_x + 206, _y + 124, wsc_at(["08:30", "13:15", "19:40"], s.phase), u.logo, COL_INK, fa_center);
+	ui_label(_x + 206, _y + 180, global.wsc_days[wsc_weekday(s)] + " " + string_lower(global.wsc_phases[s.phase]), u.body, COL_INK, fa_center);
+	// The newest text you have not read
+	var _new = wsc_unread(s);
+	if (_new > 0) {
+		var _who = ui_phone_newest(s);
+		var _chat = s.phone.people[$ _who].chat;
+		var _over = ui_hit(_x + 24, _y + 222, 364, 76, "chat", _who) > 0;
+		ui_panel(_x + 24, _y + 222, 364, 76, _over ? COL_OVER : COL_BG, 0.9, 20);
+		ui_face(_who, _x + 64, _y + 260, 52);
+		ui_label(_x + 100, _y + 246, wsc_person_name(s, _who), u.bold, COL_HOT, fa_left, 270);
+		ui_label(_x + 100, _y + 272, _chat[array_length(_chat) - 1].text, u.small, COL_INK, fa_left, 274);
+	}
+	for (var _i = 0; _i < array_length(global.ui_apps); _i++) {
+		var _a = global.ui_apps[_i];
+		var _ax = _x + 36 + ((_i % 4) * 90);
+		var _ay = _y + 334 + (floor(_i / 4) * 112);
+		var _over = ui_hit(_ax, _ay, 72, 98, "app", _a.key) > 0;
+		ui_panel(_ax, _ay + (_over ? -3 : 0), 72, 72, (_a.key == "store") ? COL_SEA : COL_HOT, 1, 20);
+		ui_icon(_a.icon, _ax + 36, _ay + 36 + (_over ? -3 : 0), 38, (_a.key == "store") ? COL_INK : COL_DEEP);
+		ui_label(_ax + 36, _ay + 88, _a.name, u.small, COL_INK, fa_center, 88);
+		if (_a.key == "texts") { ui_badge(_ax + 68, _ay + 4, _new); }
+	}
+}
+/// @desc Whose text to show first: the latest to write, if you have not read it.
+function ui_phone_newest(s) {
+	if (s.phone.people[$ s.phone.latest].unread > 0) { return s.phone.latest; }
+	for (var _i = 0; _i < array_length(global.wsc_phone_ids); _i++) {
+		if (s.phone.people[$ global.wsc_phone_ids[_i]].unread > 0) { return global.wsc_phone_ids[_i]; }
+	}
+	return s.phone.latest;
+}
+/// @desc The top of an app: a way back, and its name.
+function ui_phone_top(u, _x, _y, _title) {
+	ui_button(_x + 16, _y + 40, 44, 40, "", "arrow-left", "phone_back", "", "dark");
+	ui_label(_x + 76, _y + 61, _title, u.head, COL_INK, fa_left, 300);
+}
+
+// ----- Messages -----
+function ui_phone_texts(u, s, _x, _y) {
+	ui_phone_top(u, _x, _y, "Messages");
+	// The people whose numbers you have, and then the ones you have still to ask
+	var _row = 0;
+	for (var _pass = 0; _pass < 2; _pass++) {
+		for (var _i = 0; _i < array_length(global.wsc_phone_ids); _i++) {
+			var _k = global.wsc_phone_ids[_i];
+			var _p = s.phone.people[$ _k];
+			if (_p.number != (_pass == 0)) { continue; }
+			var _ry = _y + 98 + (_row * 72);
+			_row += 1;
+			var _name = wsc_person_name(s, _k);
+			if (!_p.number) {
+				var _need = wsc_number_need(s, _k);
+				ui_panel(_x + 14, _ry, 384, 66, COL_DEEP, 0.5, 16);
+				ui_face(_k, _x + 50, _ry + 33, 48, 0.45);
+				ui_label(_x + 86, _ry + 22, _name, u.bold, COL_DIM, fa_left, 200);
+				ui_label(_x + 86, _ry + 46, (_need == "") ? "Friendly enough to ask in person" : "Get to know them first", u.small, COL_DIM, fa_left, 260);
+				if (_need == "") { ui_icon("smartphone", _x + 372, _ry + 33, 22, COL_HOT); }
+				else { ui_label(_x + 384, _ry + 22, string(floor(wsc_friendly(s, _k))) + " of " + string(WSC_NUMBER_AT), u.small, COL_DIM, fa_right); }
+				continue;
+			}
+			var _over = ui_hit(_x + 14, _ry, 384, 66, "chat", _k) > 0;
+			var _last = "";
+			ui_panel(_x + 14, _ry, 384, 66, _over ? COL_OVER : COL_LIFT, 1, 16);
+			ui_face(_k, _x + 50, _ry + 33, 52);
+			ui_label(_x + 86, _ry + 22, _name, u.bold, COL_INK, fa_left, 200);
+			if (array_length(_p.chat) > 0) {
+				var _m = _p.chat[array_length(_p.chat) - 1];
+				_last = (_m.me ? "You: " : "") + _m.text;
+				ui_label(_x + 384, _ry + 22, (_m.day == s.day) ? "Today" : "Day " + string(_m.day), u.small, COL_DIM, fa_right);
+			}
+			ui_label(_x + 86, _ry + 46, (_last == "") ? "Say something" : _last, u.small, (_p.unread > 0) ? COL_HOT : COL_DIM, fa_left, 264);
+			ui_badge(_x + 374, _ry + 46, _p.unread);
+		}
+	}
+}
+function ui_phone_chat(u, s, _x, _y) {
+	var p = u.phone;
+	var _chat = s.phone.people[$ p.who].chat;
+	ui_phone_top(u, _x, _y, "");
+	ui_face(p.who, _x + 98, _y + 60, 48);
+	ui_label(_x + 132, _y + 61, wsc_person_name(s, p.who), u.head, COL_INK, fa_left, 88);
+
+	// What you can write, from the bottom up
+	var _bottom = _y + 680;
+	if (p.wait <= 0) {
+		var _o = wsc_text_options(s, p.who);
+		if (array_length(_o.list) == 0) {
+			_bottom -= 40;
+			ui_label(_x + 206, _bottom + 20, _o.note, u.small, COL_DIM, fa_center, 380);
+		}
+		for (var _i = array_length(_o.list) - 1; _i >= 0; _i--) {
+			var _text = _o.list[_i].text;
+			var _h = ui_height(_text, u.body, 326) + 20;
+			_bottom -= _h + 6;
+			var _over = ui_hit(_x + 14, _bottom, 384, _h, "send", _o.list[_i].index) > 0;
+			ui_panel(_x + 14, _bottom, 384, _h, COL_HOT, 1, 16);
+			ui_panel(_x + 16, _bottom + 2, 380, _h - 4, _over ? COL_OVER : COL_BG, 1, 14);
+			ui_label(_x + 32, _bottom + (_h / 2), string(_i + 1), u.small, COL_HOT, fa_center);
+			ui_text(_x + 50, _bottom + 10, _text, u.body, COL_INK, 326);
+		}
+		_bottom -= 8;
+	}
+	ui_panel(_x, _y + 92, 412, _bottom - _y - 92, COL_DEEP, 1, 4);
+
+	// The conversation, newest at the bottom, as much as fits
+	var _top = _y + 98;
+	var _at = _bottom - 10;
+	var _from = array_length(_chat) - 1 - p.back;
+	if (p.wait > 0) {
+		// The answer is on its way
+		_from = array_length(_chat) - 2;
+		_at -= 38;
+		ui_panel(_x + 14, _at, 66, 34, COL_LIFT, 1, 17);
+		for (var _d = 0; _d < 3; _d++) { ui_disc(_x + 32 + (_d * 15), _at + 17 + (sin((u.time / 6) - _d) * 3), 4, COL_INK); }
+	}
+	var _i = _from;
+	while (_i >= 0) {
+		var _m = _chat[_i];
+		var _w = min(290, ui_width(_m.text, u.body)) + 2;
+		var _h = ui_height(_m.text, u.body, _w) + 18;
+		var _day = _i == 0 || _chat[max(0, _i - 1)].day != _m.day;
+		if (_at - _h - (_day ? 28 : 0) < _top) { break; }
+		_at -= _h;
+		var _bx = _m.me ? (_x + 398 - _w - 28) : (_x + 14);
+		ui_panel(_bx, _at, _w + 28, _h, _m.me ? COL_HOT : COL_LIFT, 1, 18);
+		ui_text(_bx + 14, _at + 9, _m.text, u.body, _m.me ? COL_DEEP : COL_INK, _w);
+		_at -= 6;
+		if (_day) {
+			_at -= 22;
+			ui_label(_x + 206, _at + 10, (_m.day == s.day) ? "Today" : "Day " + string(_m.day), u.small, COL_DIM, fa_center);
+		}
+		_i--;
+	}
+	if (_i >= 0 && p.wait <= 0) { ui_button(_x + 222, _y + 40, 84, 40, "Older", "", "chat_older"); }
+	if (p.back > 0) { ui_button(_x + 312, _y + 40, 86, 40, "Newer", "", "chat_newer"); }
+}
+
+// ----- Limpopo -----
+function ui_phone_store(u, s, _x, _y) {
+	var p = u.phone;
+	ui_panel(_x, _y, 412, 134, COL_SEA_LOW, 1, 32);
+	ui_panel(_x, _y + 60, 412, 74, COL_SEA_LOW, 1, 2);
+	ui_label(_x + 28, _y + 18, wsc_at(["08:30", "13:15", "19:40"], s.phase), u.small, COL_INK);
+	ui_label(_x + 384, _y + 18, "$" + string(s.money), u.bold, COL_GOLD, fa_right);
+	ui_phone_top(u, _x, _y, "Limpopo");
+	ui_label(_x + 384, _y + 64, "Everything, eventually", u.small, COL_INK, fa_right);
+	for (var _i = 0; _i < array_length(global.wsc_store_categories); _i++) {
+		var _c = global.wsc_store_categories[_i];
+		var _w = 384 / 6;
+		var _on = p.category == _c.key;
+		var _cx = _x + 14 + (_i * _w);
+		var _over = ui_hit(_cx, _y + 92, _w - 4, 32, "shop_category", _c.key) > 0;
+		ui_panel(_cx, _y + 92, _w - 4, 32, (_on || _over) ? COL_SEA : COL_SEA_LOW, 1, 12);
+		ui_label(_cx + (_w / 2) - 2, _y + 108, _c.name, u.small, COL_INK, fa_center, _w - 4);
+	}
+	var _list = wsc_store_list(s, p.category);
+	var _orders = array_length(s.phone.orders);
+	if (array_length(_list) == 0) {
+		ui_disc(_x + 206, _y + 330, 62, COL_SEA_LOW);
+		ui_icon("shopping-basket", _x + 206, _y + 330, 58, COL_SEA);
+		ui_label(_x + 206, _y + 424, "Nothing here yet", u.head, COL_INK, fa_center);
+		ui_text(_x + 206, _y + 450, "The shelves are being filled. Look in again soon.", u.body, COL_DIM, 300, fa_center);
+	}
+	// Six to a page
+	var _pages = max(1, ceil(array_length(_list) / 6));
+	var _page = min(p.page, _pages - 1);
+	for (var _i = 0; _i < 6; _i++) {
+		var _n = (_page * 6) + _i;
+		if (_n >= array_length(_list)) { break; }
+		var _item = _list[_n];
+		var _iy = _y + 146 + (_i * 80);
+		var _why = wsc_store_why(s, _item);
+		ui_panel(_x + 14, _iy, 384, 74, COL_LIFT, 1, 16);
+		ui_panel(_x + 22, _iy + 9, 56, 56, COL_SEA_LOW, 1, 14);
+		ui_icon(_item.icon, _x + 50, _iy + 37, 30, COL_INK);
+		ui_label(_x + 90, _iy + 25, _item.name, u.bold, COL_INK, fa_left, 206);
+		ui_label(_x + 90, _iy + 50, _item.note, u.small, COL_DIM, fa_left, 206);
+		if (_why == "") { ui_button(_x + 306, _iy + 14, 82, 42, "$" + string(_item.price), "", "shop_buy", _item.key, "main"); }
+		else {
+			ui_label(_x + 347, _iy + 25, "$" + string(_item.price), u.bold, COL_DIM, fa_center);
+			ui_label(_x + 347, _iy + 50, _why, u.small, COL_ROSE, fa_center, 84);
+		}
+	}
+	if (_page > 0) { ui_button(_x + 14, _y + 632, 84, 38, "Back", "", "shop_back"); }
+	if (_page < _pages - 1) { ui_button(_x + 314, _y + 632, 84, 38, "More", "", "shop_more"); }
+	var _note = (p.note != "") ? p.note : ((_orders > 0) ? string(_orders) + ((_orders == 1) ? " parcel" : " parcels") + " on the way" : "");
+	ui_label(_x + 206, _y + 652, _note, u.small, COL_INK, fa_center, (_pages > 1) ? 204 : 380);
+}

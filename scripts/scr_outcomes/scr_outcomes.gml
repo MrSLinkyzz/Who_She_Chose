@@ -24,6 +24,7 @@ function wsc_fx_break_up(s, r) {
 		trust: -7,
 		bond: (s.bond > 55 ? 2 : -4)
 	});
+	wsc_fx(s, { pal: wsc_one(r, -15) });
 	wsc_deter(s, r, (k == "talk" ? 2 : 6));
 	wsc_add_heat(s, r, (k == "talk" ? 2 : -9));
 	if (s.stage == 0 && k != "talk") {

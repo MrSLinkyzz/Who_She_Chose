@@ -65,6 +65,7 @@ function wsc_new_game(_o) {
 		lastTouch: 1, lastLove: 0, boost: 0, vitamins: 0, watched: 0,
 		plan: [], queue: [], hold: false,
 		last_id: "", last_text: "", news: [], log: [],
+		phone: wsc_new_phone(),
 		over: false, ending: { name: "", title: "", text: [], success: false, tally: {} }
 	};
 	// You start from nothing, apart from what the upgrades give
@@ -97,9 +98,11 @@ function wsc_new_game(_o) {
 		var _t = global.wsc_rivals[$ _r].traits;
 		s.rivals[$ _r] = {
 			traits: { body: _t.body, charm: _t.charm, status: _t.status, care: _t.care },
-			heat: wsc_between(s, 4, 14), known: 0, deter: 0
+			heat: wsc_between(s, 4, 14), known: 0, deter: 0, pal: global.wsc_rivals[$ _r].pal
 		};
 	}
+	// Jonah has been your friend for years
+	s.phone.people[$ "jonah"].number = true;
 	wsc_make_plan(s);
 	wsc_push(s, "opening");
 	return s;
@@ -261,11 +264,12 @@ function wsc_fx(s, _f) {
 			case "body": case "charm": case "status": case "care":
 				s.you[$ _k] = wsc_clamp(s.you[$ _k] + _v);
 				break;
-			case "heat": case "side": case "deter":
+			case "heat": case "side": case "deter": case "pal":
 				var _who = struct_get_names(_v);
 				for (var _j = 0; _j < array_length(_who); _j++) {
 					var _n = _v[$ _who[_j]];
 					if (_k == "heat") { wsc_add_heat(s, _who[_j], _n); }
+					else if (_k == "pal") { s.rivals[$ _who[_j]].pal = wsc_clamp(s.rivals[$ _who[_j]].pal + _n); }
 					else if (_k == "deter") { wsc_deter(s, _who[_j], _n); }
 					else { s.women[$ _who[_j]].bond = wsc_clamp(s.women[$ _who[_j]].bond + _n); }
 				}
@@ -585,6 +589,7 @@ function wsc_end_phase(s) {
 	if (_p.r != "") { wsc_meet_rival(s, _p); }
 	if (s.phase < 2) { s.phase += 1; }
 	else { wsc_night(s); }
+	if (!s.over) { wsc_phone_tick(s); }
 }
 function wsc_night(s) {
 	wsc_resolve_cycle(s, s.her, true);
@@ -800,6 +805,7 @@ function wsc_is_game(_s) {
 	}
 	// Games from before sizes
 	if (!struct_exists(_s, "inches")) { _s.inches = WSC_SIZE_MIN; }
+	if (!struct_exists(_s, "phone")) { wsc_add_phone(_s); }
 	return true;
 }
 function wsc_save(s) { return wsc_write(WSC_SAVE_FILE, s); }

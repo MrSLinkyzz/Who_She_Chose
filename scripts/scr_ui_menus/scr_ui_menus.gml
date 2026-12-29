@@ -9,6 +9,7 @@ function ui_draw_menu(u) {
 		case "save":
 		case "load": ui_menu_slots(u); return;
 		case "upgrades": ui_menu_upgrades(u); return;
+		case "phone": ui_menu_phone(u, u.s); return;
 	}
 	// The people and the journal share one window with tabs
 	var s = u.s;
@@ -149,9 +150,10 @@ function ui_menu_rivals(u, s, _y) {
 		ui_chip(_mid - (_tw / 2), _y + 220, _trait, _icons[$ _r.trait], COL_LIFT, COL_INK);
 		ui_text(_x + 20, _y + 264, _r.bio, u.small, COL_INK, 228);
 		// How far it has gone, as far as you know
-		for (var _h = 0; _h < 3; _h++) { ui_icon("heart", _mid - 34 + (_h * 34), _y + 420, 26, (_h < _now.known) ? COL_ROSE : COL_LINE); }
-		ui_label(_mid, _y + 450, global.wsc_stages[_now.known], u.small, (_now.known > 0) ? COL_ROSE : COL_DIM, fa_center, 240);
-		if (_now.deter > 0) { ui_label(_mid, _y + 482, "Out of the way for " + string(_now.deter) + ((_now.deter == 1) ? " day" : " days"), u.small, COL_HOT, fa_center, 240); }
+		ui_stat(_x + 20, _y + 364, 226, "users", "Friendly with you", _now.pal, COL_HOT);
+		for (var _h = 0; _h < 3; _h++) { ui_icon("heart", _mid - 34 + (_h * 34), _y + 430, 26, (_h < _now.known) ? COL_ROSE : COL_LINE); }
+		ui_label(_mid, _y + 458, global.wsc_stages[_now.known], u.small, (_now.known > 0) ? COL_ROSE : COL_DIM, fa_center, 240);
+		if (_now.deter > 0) { ui_label(_mid, _y + 486, "Out of the way for " + string(_now.deter) + ((_now.deter == 1) ? " day" : " days"), u.small, COL_HOT, fa_center, 240); }
 	}
 	ui_label(683, _y + 538, "The hearts show what you know, which may not be what is true.", u.small, COL_DIM, fa_center);
 }

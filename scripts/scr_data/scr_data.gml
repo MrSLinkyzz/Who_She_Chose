@@ -22,7 +22,7 @@ global.wsc_lengths = [
 global.wsc_her_age = 28;
 global.wsc_you_age = 31;
 
-// Rivals
+// Rivals. pal: how friendly he is with you at the start
 global.wsc_rival_ids = ["dorian", "victor", "eli", "jonah"];
 global.wsc_rivals = {
 	dorian: {
@@ -30,6 +30,7 @@ global.wsc_rivals = {
 		full: "Dorian Kade",
 		age: 33,
 		trait: "body",
+		pal: 12,
 		place: "gym",
 		job: "Owns the gym",
 		bio: "Built like the reason other men go home early. Remembers every member's name.",
@@ -41,6 +42,7 @@ global.wsc_rivals = {
 		full: "Victor Lang",
 		age: 37,
 		trait: "status",
+		pal: 6,
 		place: "office",
 		job: "Her director",
 		bio: "Never raises his voice. Has never had to. Already a house on the hill, no children, and lately he mentions it.",
@@ -52,6 +54,7 @@ global.wsc_rivals = {
 		full: "Eli Sorrel",
 		age: 27,
 		trait: "charm",
+		pal: 14,
 		place: "bar",
 		job: "Plays the Lantern",
 		bio: "Sings three nights a week as if to one person. Everyone in the room thinks it is them.",
@@ -63,6 +66,7 @@ global.wsc_rivals = {
 		full: "Jonah Reed",
 		age: 31,
 		trait: "care",
+		pal: 58,
 		place: "cafe",
 		job: "Your oldest friend",
 		bio: "You introduced them. He asks her how she is, and then waits for the answer.",
