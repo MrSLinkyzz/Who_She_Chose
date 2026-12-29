@@ -22,7 +22,7 @@ Brandon chose this look on 29 December 2026. Everything added to the game should
 
 | Person | Name in code | Looks | Colour |
 | --- | --- | --- | --- |
-| Mara | `her` | Warm chestnut hair to the shoulders, curling in at the ends, with a fringe swept to the left of the picture and one ear showing. Soft, slightly narrowed brown eyes, rosy cheeks, a wide smile, head tilted a little, black top | Pink |
+| Mara | `her` | Warm chestnut hair to the shoulders, ending in separate tapered locks of uneven length that flick in and out, with a fringe swept to the left of the picture and one ear showing. Soft, slightly narrowed brown eyes, rosy cheeks, a wide smile, head tilted a little, black top | Pink |
 | Dorian | `dorian` | Very short black hair, full beard, dark vest with orange trim | Orange |
 | Victor | `victor` | Late thirties, dark swept hair, grey temples, blue eyes, suit | Slate blue |
 | Eli | `eli` | Long dark hair, violet eyes, small gold earring, purple shirt | Purple |
