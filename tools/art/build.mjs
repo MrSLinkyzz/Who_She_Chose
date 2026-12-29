@@ -12,13 +12,17 @@ const faces=order('ui_faces'),icons=order('ui_icons');
 for(const n of only)if(n!=='town'&&!C[n]&&!ICONS[n])throw Error(`There is no ${n} in portraits.mjs or icons.mjs`);
 const want=n=>!only.length||only.includes(n);
 const jobs=[];
-for(const k of Object.keys(C))if(want(k))jobs.push({name:`face_${k}`,svg:portrait(k),w:512,h:512,scale:1,sprite:'spr_face',frame:faces.indexOf(k)});
-for(const k of Object.keys(ICONS))if(want(k))jobs.push({name:`icon_${k}`,svg:ICONS[k],w:96,h:96,scale:1,sprite:'spr_icon',frame:icons.indexOf(k)});
-if(want('town'))for(let k=0;k<3;k++)jobs.push({name:`town_${k}`,svg:town(k),w:1366,h:768,scale:1.4,sprite:'spr_town',frame:k});
+for(const k of Object.keys(C))if(want(k))jobs.push({name:`face_${k}`,svg:portrait(k),w:512,h:512,scale:1,over:3,sprite:'spr_face',frame:faces.indexOf(k)});
+for(const k of Object.keys(ICONS))if(want(k))jobs.push({name:`icon_${k}`,svg:ICONS[k],w:96,h:96,scale:1,over:2,sprite:'spr_icon',frame:icons.indexOf(k)});
+if(want('town'))for(let k=0;k<3;k++)jobs.push({name:`town_${k}`,svg:town(k),w:1366,h:768,scale:1.4,over:2,sprite:'spr_town',frame:k});
 fs.mkdirSync(out,{recursive:true});const browser=await pw.chromium.launch();
 await Promise.all(jobs.map(async j=>{
+	// drawn larger and then shrunk, so the wobbly hand-drawn lines stay smooth
+	const big=await browser.newPage({viewport:{width:j.w,height:j.h},deviceScaleFactor:j.scale*j.over});
+	await big.setContent(`<style>body{margin:0}svg{display:block}</style>${j.svg}`);
+	const shot=(await big.screenshot({omitBackground:true})).toString('base64');await big.close();
 	const page=await browser.newPage({viewport:{width:j.w,height:j.h},deviceScaleFactor:j.scale});
-	await page.setContent(`<style>body{margin:0}svg{display:block}</style>${j.svg}`);
+	await page.setContent(`<style>body{margin:0}img{display:block;width:${j.w}px}</style><img src="data:image/png;base64,${shot}">`);await page.evaluate(()=>document.images[0].decode());
 	const file=path.join(out,j.name+'.png');await page.screenshot({path:file,omitBackground:true});await page.close();
 	if(preview)return;
 	const dir=path.join(root,'sprites',j.sprite),yy=fs.readFileSync(path.join(dir,j.sprite+'.yy'),'utf8');

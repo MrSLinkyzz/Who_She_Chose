@@ -1,23 +1,23 @@
 # Art style
 
-Brandon approved this look on 29 December 2026. Everything added to the game should match it, unless Brandon asks for a change.
+Brandon asked for this look on 29 December 2026. Everything added to the game should match it, unless Brandon asks for a change.
 
-**In one line:** a hand-painted storybook anime look: warm, gentle and natural. It is in the spirit of classic hand-painted anime films, but never copies a film, a character or a frame.
+**In one line:** a modern anime film look, in the spirit of *Your Name*: glowing skies, clean lines, bright edges of light and rich colour. It never copies a film, a character or a frame.
 
-![The approved portraits and town](art_style.png)
+![The portraits and town](art_style.png)
 
 ## People
 
 - **Adults only.** Every character is clearly an adult, in face, build and clothes. The men have firm jaws. No childlike faces or proportions.
 - **Never sexual.** Everyone is clothed, in every picture.
-- **Faces:** short and soft, and large in the frame. The face nearly fills the circle.
+- **Faces:** short and soft, and large in the frame. Mara and Tess have slimmer faces that taper to a small chin. `slim` in `portraits.mjs` sets this.
 - **Proportions:** the eyes sit about halfway down the head, counting the hair. The hair stays fairly low on the crown, and the fringe stops above the eyes. `HAIR` and `UPS` in `portraits.mjs` set this for everyone.
-- **Lines:** thin and brown or a dark tint of the colour beside them. Never pure black.
-- **Shading:** flat colour, one shadow tone with a barely softened edge, light from the upper left, a soft blush.
-- **Eyes:** medium sized, a dark iris in two tones, one clear highlight, a simple upper lid line. The women get one small outer lash.
+- **Lines:** thin, clean and smooth, brown or a dark tint of the colour beside them. Never pure black, never wobbly.
+- **Shading:** flat colour with one crisp, slightly violet shadow. A low sun behind them on the right puts a thin pale edge of light on the hair. A soft blush.
+- **Eyes:** medium sized. The iris is dark at the top and glows at the bottom, with one large light and one tiny one. The women get one small outer lash.
 - **Nose and mouth:** one small stroke and a touch of shade for the nose, a simple curved line for a calm smile.
-- **Hair:** painted in a few large locks, with a darker tone underneath and a few thin lines. No single strands, no shiny bands.
-- **Behind them:** a washed sky and dabbed leaves in the person's own colour, inside a circle with a cream rim.
+- **Hair:** large locks with a crisp darker side, tips a little lighter than the roots, and a few slim points of light on the crown. No single strands.
+- **Behind them:** an evening sky in the person's own colour, deep at the top and bright at the horizon, with a few stars, tall clouds lit along the edge, dark hills with tiny lights, and soft discs of light. A circle with a cream rim.
 
 | Person | Name in code | Looks | Colour |
 | --- | --- | --- | --- |
@@ -35,12 +35,12 @@ These looks are settled. Keep them the same in every new picture of the same per
 
 ## Places
 
-- **Sky:** tall white summer clouds built from many round puffs, over a clear blue.
-- **Greenery everywhere:** trees, hedges, grass, ivy and small flowers, painted as layered dabs from dark to light.
-- **Buildings:** cream, ochre and faded brick, with terracotta roofs. Edges are slightly uneven, as if drawn by hand. Brick and tile lines stay faint.
-- **Water:** soft, broken reflections and a path of light under the sun or moon.
-- **Light:** morning is pale gold, afternoon is bright and clear, night is deep blue with warm yellow windows. Never purple.
-- **Finish:** a light watercolour wash. No hard gradients, no glossy effects.
+- **Sky:** the star of every picture. Strong, deep colour that fades to a bright horizon, with huge, crisp clouds.
+- **Greenery everywhere:** full, round trees, hedges, meadow grass, ivy and small flowers, in layered dabs from deep shade to bright light.
+- **Buildings:** cream, ochre and brick, with worn terracotta roofs and a little moss. Edges are clean and straight.
+- **Water:** clear reflections, many small glints and a path of light under the sun or moon.
+- **Light:** morning is pink and gold, afternoon is vivid blue, night is deep blue with stars, a violet and pink horizon and warm windows.
+- **Finish:** clean, with a gentle lens flare from the sun or moon. No paper texture or grain.
 
 ## Adding art
 
