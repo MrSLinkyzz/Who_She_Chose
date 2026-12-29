@@ -318,16 +318,16 @@ wsc_add_action("gossip", "cafe", "Ask Ines what she knows", "She may tell you ab
 	cond: function(s) { return (s.women.ines.bond >= 28 && !s.open); },
 	run: function(s) {
 		var r = wsc_top_rival(s);
-		var x = s.rivals[$ r];
-		if (wsc_stage(x.heat) == 0) { return "\"Honestly? Nothing,\" says Ines. \"She talks about you. It's quite boring.\""; }
-		if (x.known >= wsc_stage(x.heat)) { return "\"You already know what I know,\" says Ines. \"So what are you going to do with it?\""; }
+		var _x = s.rivals[$ r];
+		if (wsc_stage(_x.heat) == 0) { return "\"Honestly? Nothing,\" says Ines. \"She talks about you. It's quite boring.\""; }
+		if (_x.known >= wsc_stage(_x.heat)) { return "\"You already know what I know,\" says Ines. \"So what are you going to do with it?\""; }
 		wsc_learn(s, r);
 		return "\"I didn't say this,\" says Ines, and she says it: " + global.wsc_rivals[$ r].name + ". " + wsc_at([
 			"",
 			"It is only looks, so far.",
 			"It has gone further than looks.",
 			"It has gone as far as it goes."
-		], x.known);
+		], _x.known);
 	}
 });
 

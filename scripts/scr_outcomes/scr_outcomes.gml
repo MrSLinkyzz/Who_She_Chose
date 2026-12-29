@@ -31,9 +31,9 @@ function wsc_fx_break_up(s, r) {
 }
 
 function wsc_fx_demand(s, r) {
-	var x = s.rivals[$ r];
+	var _x = s.rivals[$ r];
 	wsc_learn(s, r);
-	if (wsc_rnd(s) < wsc_clamp(0.5 + (((s.bond + wsc_your_pull(s)) - x.heat - 45) / 90), 0.08, 0.92)) {
+	if (wsc_rnd(s) < wsc_clamp(0.5 + (((s.bond + wsc_your_pull(s)) - _x.heat - 45) / 90), 0.08, 0.92)) {
 		wsc_add_heat(s, r, -34);
 		wsc_fx(s, { bond: -3 });
 		wsc_deter(s, r, 12);
