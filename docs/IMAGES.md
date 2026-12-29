@@ -1,6 +1,6 @@
 # Adding pictures later
 
-The game never needs a picture. When a sprite with the right name exists, the game draws it. When it does not, nothing is drawn and no space is left.
+The game comes with a drawn town, portraits and icons, and never needs more. When a sprite with one of the names below exists, the game shows it. A person's picture replaces their drawn portrait everywhere, a scene's picture replaces the large portrait above the dialogue box, and an action's picture pops up over the map until you click on.
 
 1. In GameMaker, create a sprite and name it from the table below.
 2. Give it the tag `art` in the Asset Browser, so that GameMaker keeps it when it removes unused assets.
@@ -14,4 +14,4 @@ The game never needs a picture. When a sprite with the right name exists, the ga
 | After an action | `art_act_<action>` | `art_act_cook` |
 | An ending | `art_ending_<ending>` | `art_ending_dynasty` |
 
-Scene names are in `scr_scenes`, action names in `scr_actions`, and ending names in `scr_data`. If there is no picture for the person, the game uses the one for the scene. A sprite with several frames plays as an animation at ten frames a second.
+Scene names are in `scr_scenes`, action names in `scr_actions`, and ending names in `scr_data`. If there is no picture for the person, the game uses the one for the scene. Portraits look best square, at 320 x 320 or larger, with a round cut-out. Scenes fit a space of 900 x 440. A sprite with several frames plays as an animation at ten frames a second.

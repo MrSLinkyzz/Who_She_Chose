@@ -3,9 +3,9 @@
 
 global.wsc_trait_ids = ["body", "charm", "status", "care"];
 global.wsc_traits = {
-	body: { name: "Body", note: "Strength and health. Also raises your fertility." },
+	body: { name: "Body", note: "Strength. Raises fertility too." },
 	charm: { name: "Charm", note: "Wit, nerve, being good company." },
-	status: { name: "Status", note: "Money, standing, a future that looks solid." },
+	status: { name: "Status", note: "Money, and a solid future." },
 	care: { name: "Care", note: "Attention. Noticing, and acting on it." }
 };
 global.wsc_origin_ids = ["grafter", "charmer", "climber", "keeper"];

@@ -386,7 +386,7 @@ wsc_add_action("read", "market", "Help at the kitchen on Quay Lane", "Raises car
 	}
 });
 
-wsc_add_action("clinic", "market", "Fertility check and supplements", "Better odds for ten days", {
+wsc_add_action("clinic", "market", "Fertility clinic", "Supplements, and better odds for ten days", {
 	cost: 6,
 	money: 90,
 	phases: [0, 1],

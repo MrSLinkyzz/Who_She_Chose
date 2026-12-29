@@ -1,12 +1,12 @@
 # Who She Chose
 
-A text-first management game about natural selection, made in GameMaker. You are the last of your family line, the woman you live with wants a child this summer, and four other men have noticed her. **For adults only.** Every character is an adult, everyone makes their own choices, and nothing is described graphically.
+A management game about natural selection, made in GameMaker. You are the last of your family line, the woman you live with wants a child this summer, and four other men have noticed her. **For adults only.** Every character is an adult, everyone makes their own choices, and nothing is described graphically.
 
 ## Play
 
 Open `Who_She_Chose.yyp` in GameMaker and press Run (F5).
 
-Mouse to click and scroll, number keys to answer a scene, Page Up and Page Down to scroll, F11 for full screen, Escape to go back to the main menu. The game saves itself after every move. Full screen and master volume are in Settings on the main menu.
+Click a place on the town map to see what you can do there. Click, Space or Enter turns the page in a dialogue box, and number keys answer a scene. The buttons in the corner open the menus for her, the rivals, the others, you and the journal. Escape goes back one step, or pauses. F11 switches full screen. The game saves itself after every move. Full screen and master volume are in Settings, on the main menu and in the pause menu.
 
 ## How it works
 
@@ -27,9 +27,13 @@ Mouse to click and scroll, number keys to answer a scene, Page Up and Page Down 
 | `scr_actions` | What you can do with each part of the day |
 | `scr_outcomes` | Results of watching, confronting and so on |
 | `scr_engine` | The rules: heat, conception, time, saving |
-| `scr_ui` | Drawing and input |
+| `scr_ui` | Runs the interface: settings, input, what each button does |
+| `scr_ui_screens` | Main menu, new game, town map, scenes, ending |
+| `scr_ui_menus` | The pop-up menus |
+| `scr_ui_kit` | Panels, buttons, text, icons |
+| `Sprites/Interface` | The town, the portraits, the icons and the panel shapes |
 | `obj_game` | Runs the game. It is the only object, and sits in `Room1` |
 
-Pictures are optional. See `docs/IMAGES.md`.
+You can add your own pictures for people and scenes. See `docs/IMAGES.md`. Credits are in `docs/CREDITS.md`.
 
 `web/` holds the first prototype, which runs in a browser. It is no longer developed. `tools/check` checks the GML and plays simulated games without GameMaker: `npm install`, then `npm run check`.
