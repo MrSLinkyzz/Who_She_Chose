@@ -2,7 +2,7 @@
 
 Brandon asked for this look on 29 December 2026. Everything added to the game should match it, unless Brandon asks for a change.
 
-**In one line:** a modern anime film look, in the spirit of *Your Name*: glowing skies, clean lines, bright edges of light and rich colour. It never copies a film, a character or a frame.
+**In one line:** a modern anime film look, close to *Your Name* at golden hour: thin dark lines, flat colour, one hard-edged shadow, and a detailed, misty sky behind. It never copies a film, a character or a frame.
 
 ![The portraits and town](art_style.png)
 
@@ -12,23 +12,23 @@ Brandon asked for this look on 29 December 2026. Everything added to the game sh
 - **Never sexual.** Everyone is clothed, in every picture.
 - **Faces:** short and soft, and large in the frame. Mara and Tess have slimmer faces that taper to a small chin. `slim` in `portraits.mjs` sets this.
 - **Proportions:** the eyes sit about halfway down the head, counting the hair. The hair stays fairly low on the crown, and the fringe stops above the eyes. `HAIR` and `UPS` in `portraits.mjs` set this for everyone.
-- **Lines:** thin, clean and smooth, brown or a dark tint of the colour beside them. Never pure black, never wobbly.
-- **Shading:** flat colour with one crisp, slightly violet shadow. A low sun behind them on the right puts a thin pale edge of light on the hair. A soft blush.
-- **Eyes:** medium sized. The iris is dark at the top and glows at the bottom, with one large light and one tiny one. The women get one small outer lash.
-- **Nose and mouth:** one small stroke and a touch of shade for the nose, a simple curved line for a calm smile.
-- **Hair:** large locks with a crisp darker side, tips a little lighter than the roots, and a few slim points of light on the crown. No single strands.
-- **Necklaces:** a chain starts and ends at the two sides of the neck, so it reads as going all the way round. Use `chain` in `portraits.mjs`.
-- **Behind them:** an evening sky in the person's own colour, deep at the top and bright at the horizon, with a few stars, tall clouds lit along the edge, dark hills with tiny lights, and soft discs of light. A circle with a cream rim.
+- **Lines:** very thin, dark brown and even. Never thick, never wobbly.
+- **Shading:** flat colour and one warm shadow with a hard edge. The sun is low on the left, so the shadow falls under the fringe and across the right side of the face, hair and clothes, eyes included. No pale outline round the hair, and barely any blush.
+- **Eyes:** medium sized and simple. A flat, slightly muted iris that is darker at the top, a small pupil and one small light. The women get one small outer lash.
+- **Nose and mouth:** a tiny tick for the nose and a thin curved line for a calm smile.
+- **Hair:** large locks in two flat tones, a few thin lines, and three to five short warm streaks where the sun catches it. No shiny bands.
+- **Earrings:** they hang behind the jaw and under the hair, so only part of each one shows. The women wear no necklaces.
+- **Behind them:** gold at the horizon under a dusty blue, thin pink clouds, far hills, a sea of mist and dark treetops. The sky leans slightly toward the person's own colour. A circle with a cream rim.
 
 | Person | Name in code | Looks | Colour |
 | --- | --- | --- | --- |
-| Mara | `her` | Shoulder-length brown hair that flips out at the ends, brown eyes, teal top with a pale collar, gold necklace with a pink drop | Pink |
+| Mara | `her` | Brown bob just below the chin, parted on the left of the picture, with a long fringe swept to the right and choppy ends. Brown eyes, teal top with a pale collar | Pink |
 | Dorian | `dorian` | Very short black hair, full beard, dark vest with orange trim | Orange |
 | Victor | `victor` | Late thirties, dark swept hair, grey temples, blue eyes, suit | Slate blue |
 | Eli | `eli` | Long dark hair, violet eyes, small gold earring, purple shirt | Purple |
 | Jonah | `jonah` | Ginger hair and beard, round glasses, cream jumper | Green |
-| Tess | `tess` | Blonde hair in a bun, blue eyes, freckles, dungarees, gold necklace with a blue drop | Apricot |
-| Noor | `noor` | Dark curls, gold hoops, gold necklace, open smile, coral top | Teal |
+| Tess | `tess` | Blonde hair in a bun, blue eyes, freckles, dungarees | Apricot |
+| Noor | `noor` | Dark curls, gold hoops, open smile, coral shirt with a pink collar | Teal |
 | Ines | `ines` | Dark bob with a fringe, red glasses, blazer | Lime |
 | Adam, the player | `you` | Short brown hair, brown eyes, light stubble, lime hoodie | Rose |
 
@@ -36,12 +36,12 @@ These looks are settled. Keep them the same in every new picture of the same per
 
 ## Places
 
-- **Sky:** the star of every picture. Strong, deep colour that fades to a bright horizon, with huge, crisp clouds.
+- **Sky:** the star of every picture. Natural, slightly dusty colour that fades to a warm horizon, with huge clouds and small, thin ones above them. Mist lies in the valleys.
 - **Greenery everywhere:** full, round trees, hedges, meadow grass, ivy and small flowers, in layered dabs from deep shade to bright light.
 - **Buildings:** cream, ochre and brick, with worn terracotta roofs and a little moss. Edges are clean and straight.
 - **Water:** clear reflections, many small glints and a path of light under the sun or moon.
-- **Light:** morning is pink and gold, afternoon is vivid blue, night is deep blue with stars, a violet and pink horizon and warm windows.
-- **Finish:** clean, with a gentle lens flare from the sun or moon. No paper texture or grain.
+- **Light:** morning is gold and peach, afternoon is a clear soft blue, night is deep blue with stars, a rose horizon and warm windows. Shadows on walls are strong and flat.
+- **Finish:** clean, with a soft bloom round the sun or moon. No discs of lens light, paper texture or grain.
 
 ## Adding art
 
