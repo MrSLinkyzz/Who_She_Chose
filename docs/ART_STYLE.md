@@ -11,6 +11,7 @@ Brandon approved this look on 29 December 2026. Everything added to the game sho
 - **Adults only.** Every character is clearly an adult, in face, build and clothes. The men have firm jaws. No childlike faces or proportions.
 - **Never sexual.** Everyone is clothed, in every picture.
 - **Faces:** short and soft, and large in the frame. The face nearly fills the circle.
+- **Proportions:** the eyes sit about halfway down the head, counting the hair. The hair stays fairly low on the crown, and the fringe stops above the eyes. `HAIR` and `UPS` in `portraits.mjs` set this for everyone.
 - **Lines:** thin and brown or a dark tint of the colour beside them. Never pure black.
 - **Shading:** flat colour, one shadow tone with a barely softened edge, light from the upper left, a soft blush.
 - **Eyes:** medium sized, a dark iris in two tones, one clear highlight, a simple upper lid line. The women get one small outer lash.
