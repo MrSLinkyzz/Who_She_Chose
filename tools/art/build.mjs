@@ -1,0 +1,28 @@
+// Draws the portraits and the town, and writes them into the GameMaker sprites.
+//   node build.mjs            everything
+//   node build.mjs her town   only these (a person's name, or town)
+//   node build.mjs --preview  images in tools/art/out only, sprites untouched
+import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';import {createRequire} from 'module';
+import {C,portrait} from './portraits.mjs';import {town} from './town.mjs';
+const need=createRequire(import.meta.url);let pw;try{pw=need('playwright')}catch{pw=createRequire('/opt/')('playwright')}
+const here=path.dirname(fileURLToPath(import.meta.url)),root=path.join(here,'../..'),out=path.join(here,'out');
+const args=process.argv.slice(2),preview=args.includes('--preview'),only=args.filter(a=>a[0]!=='-');
+const faces=JSON.parse(fs.readFileSync(path.join(root,'scripts/scr_ui_kit/scr_ui_kit.gml'),'utf8').match(/ui_faces\s*=\s*(\[[^\]]*\])/)[1]);
+for(const n of only)if(n!=='town'&&!C[n])throw Error(`Nobody called ${n} in portraits.mjs`);
+const want=n=>!only.length||only.includes(n);
+const jobs=[];
+for(const k of Object.keys(C))if(want(k))jobs.push({name:`face_${k}`,svg:portrait(k),w:512,h:512,scale:1,sprite:'spr_face',frame:faces.indexOf(k)});
+if(want('town'))for(let k=0;k<3;k++)jobs.push({name:`town_${k}`,svg:town(k),w:1366,h:768,scale:1.4,sprite:'spr_town',frame:k});
+fs.mkdirSync(out,{recursive:true});const browser=await pw.chromium.launch();
+await Promise.all(jobs.map(async j=>{
+	const page=await browser.newPage({viewport:{width:j.w,height:j.h},deviceScaleFactor:j.scale});
+	await page.setContent(`<style>body{margin:0}svg{display:block}</style>${j.svg}`);
+	const file=path.join(out,j.name+'.png');await page.screenshot({path:file,omitBackground:true});await page.close();
+	if(preview)return;
+	const dir=path.join(root,'sprites',j.sprite),yy=fs.readFileSync(path.join(dir,j.sprite+'.yy'),'utf8');
+	const frame=[...yy.matchAll(/"\$GMSpriteFrame":"v1","%Name":"([^"]+)"/g)].map(m=>m[1])[j.frame],layer=yy.match(/"\$GMImageLayer":"","%Name":"([^"]+)"/)[1];
+	if(!frame){console.log(`${j.name}: ${j.sprite} has no frame for it yet. Add one in GameMaker first.`);return}
+	// GameMaker keeps two copies of every frame, and both must match
+	fs.copyFileSync(file,path.join(dir,frame+'.png'));fs.copyFileSync(file,path.join(dir,'layers',frame,layer+'.png'));
+}));
+await browser.close();console.log(`${jobs.length} images drawn${preview?' to tools/art/out':' and written to the sprites'}`);

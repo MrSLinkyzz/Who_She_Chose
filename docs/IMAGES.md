@@ -1,5 +1,7 @@
 # Adding pictures later
 
+New pictures should match the approved look in [ART_STYLE.md](ART_STYLE.md).
+
 The game comes with a drawn town, portraits and icons, and never needs more. When a sprite with one of the names below exists, the game shows it. A person's picture replaces their drawn portrait everywhere, a scene's picture replaces the large portrait above the dialogue box, and an action's picture pops up over the map until you click on.
 
 1. In GameMaker, create a sprite and name it from the table below.

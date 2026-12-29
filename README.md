@@ -35,6 +35,6 @@ Click a place on the town map to see what you can do there. Click, Space or Ente
 | `Sprites/Interface` | The town, the portraits, the icons and the panel shapes |
 | `obj_game` | Runs the game. It is the only object, and sits in `Room1` |
 
-You can add your own pictures for people and scenes. See `docs/IMAGES.md`. Credits are in `docs/CREDITS.md`.
+You can add your own pictures for people and scenes. See `docs/IMAGES.md`. The look of the game is described in `docs/ART_STYLE.md`, and `tools/art` draws it. Credits are in `docs/CREDITS.md`.
 
 `web/` holds the first prototype, which runs in a browser. It is no longer developed. `tools/check` checks the GML and plays simulated games without GameMaker: `npm install`, then `npm run check`.
