@@ -14,4 +14,4 @@ The game comes with a drawn town, portraits and icons, and never needs more. Whe
 | After an action | `art_act_<action>` | `art_act_cook` |
 | An ending | `art_ending_<ending>` | `art_ending_dynasty` |
 
-Scene names are in `scr_scenes`, action names in `scr_actions`, and ending names in `scr_data`. If there is no picture for the person, the game uses the one for the scene. Portraits look best square, at 320 x 320 or larger, with a round cut-out. Scenes fit a space of 900 x 440. A sprite with several frames plays as an animation at ten frames a second.
+Scene names are in `scr_scenes`, action names in `scr_actions`, and ending names in `scr_data`. If there is no picture for the person, the game uses the one for the scene. Portraits look best square, at 512 x 512 or larger, with a round cut-out. Scenes fit a space of 900 x 440. A sprite with several frames plays as an animation at ten frames a second.
