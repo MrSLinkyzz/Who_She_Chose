@@ -14,12 +14,16 @@ global.ui_apps = [
 function ui_new_phone() {
 	return {
 		app: "home", who: "her", back: 0, category: "all", page: 0, note: "",
+		// which list Messages shows: your own chats, or hers with the rivals
+		hers: false,
 		// whose new text the phone is about to open, and whether it opened without being asked
 		ringing: "", by_itself: false,
 		// a text that is being typed: by whom, for how much longer, and whether you have heard about it already
 		typing: "", wait: 0, told: false
 	};
 }
+/// @desc The texts of the chat that is open, yours or hers.
+function ui_phone_lines(s, p) { return (p.app == "hers") ? s.phone.hers[$ p.who].chat : s.phone.people[$ p.who].chat; }
 /// @desc What a click on the phone does. Returns false if the click was not for the phone.
 function ui_phone_clicked(u, _kind, _arg) {
 	var p = u.phone;
@@ -39,6 +43,17 @@ function ui_phone_clicked(u, _kind, _arg) {
 				wsc_save(u.s);
 			}
 			return true;
+		case "texts_tab": p.hers = (_arg == "hers"); return true;
+		case "hers":
+			// One of her chats, through the interceptor. You can only read it
+			p.app = "hers";
+			p.who = _arg;
+			p.back = 0;
+			var _was = ui_snapshot(u.s);
+			wsc_hers_read(u.s, _arg);
+			ui_float_changes(u, _was, ui_snapshot(u.s));
+			wsc_save(u.s);
+			return true;
 		case "fast_texts":
 			// One setting for every chat, kept with full screen and volume
 			u.settings.fast_texts = !u.settings.fast_texts;
@@ -48,8 +63,8 @@ function ui_phone_clicked(u, _kind, _arg) {
 			u.s.phone.people[$ _arg].ignored = !wsc_is_ignored(u.s, _arg);
 			wsc_save(u.s);
 			return true;
-		case "phone_back": p.app = (p.app == "chat") ? "texts" : "home"; return true;
-		case "chat_older": p.back = min(p.back + 1, max(0, array_length(u.s.phone.people[$ p.who].chat) - 1)); return true;
+		case "phone_back": p.app = (p.app == "chat" || p.app == "hers") ? "texts" : "home"; return true;
+		case "chat_older": p.back = min(p.back + 1, max(0, array_length(ui_phone_lines(u.s, p)) - 1)); return true;
 		case "chat_newer": p.back = max(0, p.back - 1); return true;
 		case "send":
 			ui_phone_land(u);
@@ -100,10 +115,10 @@ function ui_phone_land(u) {
 /// @desc Once a step, while the phone is open.
 function ui_phone_step(u) {
 	var p = u.phone;
-	if (p.app != "chat") { return; }
+	if (p.app != "chat" && p.app != "hers") { return; }
 	if (mouse_wheel_up()) { ui_phone_clicked(u, "chat_older", ""); }
 	if (mouse_wheel_down()) { ui_phone_clicked(u, "chat_newer", ""); }
-	if (ui_phone_typing(p, p.who)) { return; }
+	if (p.app == "hers" || ui_phone_typing(p, p.who)) { return; }
 	var _list = wsc_text_options(u.s, p.who).list;
 	for (var _n = 1; _n <= array_length(_list); _n++) {
 		if (keyboard_check_pressed(ord(string(_n)))) { ui_clicked("send", _list[_n - 1].index); return; }
@@ -166,7 +181,8 @@ function ui_menu_phone(u, s) {
 	switch (p.app) {
 		case "home": ui_phone_home(u, s, _x, _y); break;
 		case "texts": ui_phone_texts(u, s, _x, _y); break;
-		case "chat": ui_phone_chat(u, s, _x, _y); break;
+		case "chat":
+		case "hers": ui_phone_chat(u, s, _x, _y); break;
 		case "store": ui_phone_store(u, s, _x, _y); break;
 	}
 	// The bar at the bottom goes home, and closes the phone from there
@@ -196,7 +212,7 @@ function ui_phone_home(u, s, _x, _y) {
 		ui_panel(_ax, _ay + (_over ? -3 : 0), 72, 72, (_a.key == "store") ? COL_SEA : COL_HOT, 1, 20);
 		ui_icon(_a.icon, _ax + 36, _ay + 36 + (_over ? -3 : 0), 38, (_a.key == "store") ? COL_INK : COL_DEEP);
 		ui_label(_ax + 36, _ay + 88, _a.name, u.small, COL_INK, fa_center, 88);
-		if (_a.key == "texts") { ui_badge(_ax + 68, _ay + 4, _new); }
+		if (_a.key == "texts") { ui_badge(_ax + 68, _ay + 4, _new + wsc_unread_hers(s)); }
 	}
 }
 /// @desc Whose text to show first: the latest to write, if you have not read it.
@@ -216,6 +232,13 @@ function ui_phone_top(u, _x, _y, _title) {
 // ----- Messages -----
 function ui_phone_texts(u, s, _x, _y) {
 	ui_phone_top(u, _x, _y, "Messages");
+	if (wsc_can_intercept(s)) {
+		ui_button(_x + 214, _y + 40, 88, 40, "Yours", "", "texts_tab", "yours", u.phone.hers ? "dark" : "main");
+		ui_button(_x + 310, _y + 40, 88, 40, "Hers", "", "texts_tab", "hers", u.phone.hers ? "main" : "dark");
+		ui_badge(_x + 304, _y + 44, wsc_unread(s));
+		ui_badge(_x + 396, _y + 44, wsc_unread_hers(s));
+		if (u.phone.hers) { ui_phone_hers(s, _x, _y); return; }
+	}
 	// The people whose numbers you have, and then the ones you have still to ask
 	var _row = 0;
 	for (var _pass = 0; _pass < 2; _pass++) {
@@ -258,18 +281,54 @@ function ui_phone_texts(u, s, _x, _y) {
 		}
 	}
 }
+/// @desc Her chats with the rivals. The interceptor from the store shows them.
+function ui_phone_hers(s, _x, _y) {
+	var u = global.ui;
+	for (var _i = 0; _i < array_length(global.wsc_rival_ids); _i++) {
+		var _k = global.wsc_rival_ids[_i];
+		var _c = s.phone.hers[$ _k];
+		var _ry = _y + 98 + (_i * 84);
+		var _on = _c.number;
+		var _over = _on && ui_hit(_x + 14, _ry, 384, 78, "hers", _k) > 0;
+		ui_panel(_x + 14, _ry, 384, 78, _over ? COL_OVER : (_on ? COL_LIFT : COL_DEEP), _on ? 1 : 0.5, 16);
+		ui_face(_k, _x + 82, _ry + 39, 50, _on ? 1 : 0.45);
+		ui_face("her", _x + 48, _ry + 39, 50, _on ? 1 : 0.45);
+		ui_label(_x + 118, _ry + 26, s.her_name + " & " + global.wsc_rivals[$ _k].name, u.bold, _on ? COL_INK : COL_DIM, fa_left, 200);
+		var _last = "They don't text each other";
+		if (_on) {
+			var _m = _c.chat[array_length(_c.chat) - 1];
+			_last = (_m.me ? s.her_name + ": " : "") + _m.text;
+			ui_label(_x + 384, _ry + 26, (_m.day == s.day) ? "Today" : "Day " + string(_m.day), u.small, COL_DIM, fa_right);
+		}
+		ui_label(_x + 118, _ry + 53, _last, u.small, (_c.unread > 0) ? COL_HOT : COL_DIM, fa_left, 266);
+		ui_badge(_x + 106, _ry + 16, _c.unread);
+	}
+	ui_text(_x + 206, _y + 98 + (array_length(global.wsc_rival_ids) * 84) + 16, "They can't tell that you are reading.", u.small, COL_DIM, 340, fa_center);
+}
 function ui_phone_chat(u, s, _x, _y) {
 	var p = u.phone;
-	var _chat = s.phone.people[$ p.who].chat;
+	var _hers = p.app == "hers";
+	var _chat = ui_phone_lines(s, p);
 	ui_phone_top(u, _x, _y, "");
-	ui_face(p.who, _x + 98, _y + 60, 48);
-	ui_label(_x + 132, _y + 61, wsc_person_name(s, p.who), u.head, COL_INK, fa_left, 80);
-	ui_button(_x + 304, _y + 40, 94, 40, "2x", "fast-forward", "fast_texts", "", u.settings.fast_texts ? "main" : "dark");
+	if (_hers) {
+		ui_face(p.who, _x + 122, _y + 60, 46);
+		ui_face("her", _x + 92, _y + 60, 46);
+		ui_label(_x + 154, _y + 61, s.her_name + " & " + global.wsc_rivals[$ p.who].name, u.bold, COL_INK, fa_left, 150);
+	}
+	else {
+		ui_face(p.who, _x + 98, _y + 60, 48);
+		ui_label(_x + 132, _y + 61, wsc_person_name(s, p.who), u.head, COL_INK, fa_left, 80);
+		ui_button(_x + 304, _y + 40, 94, 40, "2x", "fast-forward", "fast_texts", "", u.settings.fast_texts ? "main" : "dark");
+	}
 
 	// What you can write, from the bottom up
 	var _bottom = _y + 680;
-	var _typing = ui_phone_typing(p, p.who);
-	if (!_typing) {
+	var _typing = !_hers && ui_phone_typing(p, p.who);
+	if (_hers) {
+		_bottom -= 40;
+		ui_label(_x + 206, _bottom + 20, s.her_name + "'s texts are on the right. You can only read.", u.small, COL_DIM, fa_center, 380);
+	}
+	else if (!_typing) {
 		var _o = wsc_text_options(s, p.who);
 		if (array_length(_o.list) == 0) {
 			_bottom -= 40;
@@ -321,7 +380,7 @@ function ui_phone_chat(u, s, _x, _y) {
 		}
 		_i--;
 	}
-	if (_i >= 0 && !_typing) { ui_button(_x + 214, _y + 40, 84, 40, "Older", "", "chat_older"); }
+	if (_i >= 0 && !_typing) { ui_button(_x + (_hers ? 314 : 214), _y + 40, 84, 40, "Older", "", "chat_older"); }
 	if (p.back > 0) { ui_button(_x + 156, _bottom - 50, 100, 38, "Newer", "", "chat_newer"); }
 }
 

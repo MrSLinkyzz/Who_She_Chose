@@ -60,19 +60,19 @@ wsc_add_scene("official", {
 			check: { trait: "charm", dc: 56 },
 			ok: {
 				text: "It comes out in the wrong order, and it is all true. She puts the cup down. \"Why didn't you say?\" says {her}. Then: \"I need to think.\" She does not go to {r}'s that night, or the next.",
-				fx: { bond: 14, trust: 5 },
+				fx: { bond: 6, trust: 5 },
 				run: function(s, r) { return wsc_add_heat(s, r, -20); }
 			},
 			fail: {
 				text: "You start in the middle and never find the beginning. \"Oh, {you},\" she says, and holds your hand for a moment. Then she goes to meet {r}.",
-				run: function(s) { return wsc_fx_leave(s); }
+				run: function(s, r) { return wsc_fx_leave(s, r); }
 			}
 		},
 		{
 			label: "Say that you are happy for her",
 			text: "\"I am,\" you say, and you nearly are. She hugs you for a long time. You are still her friend, and friends can wait.",
 			fx: { trust: 10, bond: 4 },
-			run: function(s) { return wsc_fx_leave(s); }
+			run: function(s, r) { return wsc_fx_leave(s, r); }
 		}
 	]
 });
@@ -672,6 +672,36 @@ wsc_add_scene("positive", {
 	]
 });
 
+// You are together, and she wants to be with a rival instead
+wsc_add_scene("forhim", {
+	title: "{her} and {r}",
+	text: [
+		"{her} asks you to meet her outside, which is how you know. She has your spare jumper in a bag, washed and folded.",
+		"\"It's {r},\" she says. \"I didn't plan it. I kept waiting for it to stop, and it didn't.\""
+	],
+	choices: [
+		{
+			label: "Ask her to choose you",
+			check: { trait: "charm", dc: 64 },
+			ok: {
+				text: "You do not say a word against {r}. You only say what you want, which is her. She is quiet for a long time, and then she puts the bag down. \"All right,\" says {her}. \"I'll tell him.\"",
+				run: function(s, r) { return wsc_add_heat(s, r, -15); }
+			},
+			fail: {
+				text: "She listens to all of it. \"I wish you'd said that a month ago,\" she says. She leaves the bag on the bench between you, and goes to {r}.",
+				fx: { bond: -14 },
+				run: function(s, r) { return wsc_fx_leave(s, r); }
+			}
+		},
+		{
+			label: "Let her go to {r}",
+			text: "You tell her you understand, and some of you does. She kisses your cheek. {r} is waiting on the other side of the locks, trying not to look.",
+			fx: { trust: 10, bond: -8 },
+			run: function(s, r) { return wsc_fx_leave(s, r); }
+		}
+	]
+});
+
 wsc_add_scene("leaves", {
 	title: "Two suitcases",
 	title1: "The bench by the locks",
@@ -695,7 +725,7 @@ wsc_add_scene("leaves", {
 			fail: {
 				text1: "\"That's what you said last time,\" she says gently. She leaves the bag on the bench between you.",
 				text: "\"That's what you said last time,\" she says gently, and the taxi sounds its horn.",
-				run: function(s) { return wsc_fx_leave(s); }
+				run: function(s, r) { return wsc_fx_leave(s, r); }
 			}
 		},
 		{
@@ -704,7 +734,7 @@ wsc_add_scene("leaves", {
 			text1: "You tell her you understand, and you do. She kisses your cheek. It is the kindest you have been to each other in weeks.",
 			text: "You put them in the boot. She kisses your cheek. It is the kindest you have been to each other in weeks.",
 			fx: { trust: 10, bond: 5 },
-			run: function(s) { return wsc_fx_leave(s); }
+			run: function(s, r) { return wsc_fx_leave(s, r); }
 		}
 	]
 });

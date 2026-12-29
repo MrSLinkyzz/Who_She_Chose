@@ -36,6 +36,7 @@
     {"id":{"name":"scr_actions","path":"scripts/scr_actions/scr_actions.yy",},},
     {"id":{"name":"scr_data","path":"scripts/scr_data/scr_data.yy",},},
     {"id":{"name":"scr_engine","path":"scripts/scr_engine/scr_engine.yy",},},
+    {"id":{"name":"scr_her_texts","path":"scripts/scr_her_texts/scr_her_texts.yy",},},
     {"id":{"name":"scr_outcomes","path":"scripts/scr_outcomes/scr_outcomes.yy",},},
     {"id":{"name":"scr_phone","path":"scripts/scr_phone/scr_phone.yy",},},
     {"id":{"name":"scr_scenes","path":"scripts/scr_scenes/scr_scenes.yy",},},

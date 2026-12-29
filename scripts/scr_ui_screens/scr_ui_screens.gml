@@ -317,7 +317,7 @@ function ui_draw_dock(u, s) {
 		ui_panel(_x, 600 + _drop, 76, 84, (_state > 0) ? COL_OVER : COL_LIFT, 1, 16);
 		ui_icon(_icons[_i], _x + 38, 632 + _drop, 32, (_state > 0) ? COL_HOT : COL_INK);
 		ui_label(_x + 38, 666 + _drop, _names[_i], u.small, COL_INK, fa_center, 70);
-		if (_i == 0) { ui_badge(_x + 66, 608 + _drop, wsc_unread(s)); }
+		if (_i == 0) { ui_badge(_x + 66, 608 + _drop, wsc_unread(s) + wsc_unread_hers(s)); }
 	}
 	ui_button(860, 702, 488, 46, "Let the rest of the day go by", "fast-forward", "skip", "", "dark");
 }

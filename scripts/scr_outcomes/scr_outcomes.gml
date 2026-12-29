@@ -91,8 +91,8 @@ function wsc_fx_tell_result(s) {
 	return "\"I think I knew,\" she says. She waits for you to shout. You do not, and the waiting goes on for a long time, and turns into something else.";
 }
 
-function wsc_fx_leave(s) {
-	var r = wsc_top_rival(s);
+function wsc_fx_leave(s, _for = "") {
+	var r = (_for != "") ? _for : wsc_top_rival(s);
 	s.gone = ((s.rivals[$ r].heat >= 50 || s.stage == 0) ? r : "alone");
 	s.goneSince = s.day;
 	s.open = false;

@@ -1,6 +1,6 @@
 // Limpopo, the shop in your phone. "Everything, eventually."
 //
-// There is nothing on sale yet. To add something, call wsc_add_item at the end of this file:
+// To put something on sale, call wsc_add_item at the end of this file:
 //
 //   wsc_add_item("mug", "home", "A very large mug", "It holds a whole pot", 12, "coffee", {
 //       once: true,
@@ -34,3 +34,8 @@ function wsc_item_always(s) { return true; }
 function wsc_item_nothing(s) { return ""; }
 
 // ----- What is on sale -----
+// It opens her chats with the rivals in Messages. The rules are under "Her own texts" in scr_phone
+wsc_add_item("interceptor", "tech", "Text interceptor", "Read her private texts", 120, "eye", {
+	once: true,
+	run: function(s) { return wsc_say(s, "The interceptor has come. It is the size of a stamp. {her}'s texts with the rivals are in your Messages now, under Hers."); }
+});

@@ -5,6 +5,8 @@
 // Her interest when you can ask her out, and her closeness when you can propose
 #macro WSC_ASK_AT 55
 #macro WSC_WED_AT 70
+// Her interest in a rival when she may start dating him
+#macro WSC_HIS_DATE_AT 60
 
 /// @desc What a wedding costs. A longer game gives you longer to save.
 function wsc_wedding_cost(s) {
@@ -586,10 +588,28 @@ function wsc_settle(s) {
 // ----- Time -----
 function wsc_end_phase(s) {
 	var _p = s.plan[s.phase];
-	if (_p.r != "") { wsc_meet_rival(s, _p); }
+	if (_p.r != "") {
+		wsc_meet_rival(s, _p);
+		wsc_hers_ask(s, _p.r);
+		wsc_maybe_dates(s, _p.r);
+	}
 	if (s.phase < 2) { s.phase += 1; }
 	else { wsc_night(s); }
-	if (!s.over) { wsc_phone_tick(s); }
+	if (!s.over) {
+		wsc_phone_tick(s);
+		wsc_hers_tick(s);
+	}
+}
+/// @desc Each time she meets a man she likes enough, she may decide that it is a real thing.
+function wsc_maybe_dates(s, r) {
+	var _heat = s.rivals[$ r].heat;
+	if (_heat < WSC_HIS_DATE_AT || s.gone != "" || s.stage == 2 || s.open || s.day >= s.days || array_length(s.queue) > 0) { return; }
+	var _p = 0.05 + ((_heat - WSC_HIS_DATE_AT) / 300);
+	if (s.stage == 0) {
+		if (wsc_rnd(s) < _p) { wsc_push(s, "official", r); }
+	}
+	// She would have to leave you for him, so she has to want him more
+	else if (_heat > s.bond && wsc_rnd(s) < _p / 2) { wsc_push(s, "forhim", r); }
 }
 function wsc_night(s) {
 	wsc_resolve_cycle(s, s.her, true);
@@ -622,11 +642,8 @@ function wsc_night(s) {
 	// She may have had enough
 	if (s.gone == "" && array_length(s.queue) == 0) {
 		var _heat = s.rivals[$ wsc_top_rival(s)].heat;
-		if (s.stage == 0) {
-			if (_heat >= 68 && _heat > s.bond + 5 && wsc_available(s, wsc_top_rival(s)) && wsc_rnd(s) < 0.05) { wsc_push(s, "official", wsc_top_rival(s)); }
-		}
-		else if (s.bond < 14 && wsc_rnd(s) < 0.07) { wsc_push(s, "leaves"); }
-		else if (_heat >= 82 && s.bond < 34 && !s.open && wsc_rnd(s) < 0.04) { wsc_push(s, "leaves"); }
+		if (s.stage > 0 && s.bond < 14 && wsc_rnd(s) < 0.07) { wsc_push(s, "leaves"); }
+		else if (s.stage > 0 && _heat >= 82 && s.bond < 34 && !s.open && wsc_rnd(s) < 0.04) { wsc_push(s, "leaves"); }
 	}
 	if (wsc_weekday(s) == 6) { wsc_pay_rent(s); }
 	if (s.gone == "" && !s.open && array_length(s.queue) == 0) { wsc_maybe_clue(s); }
@@ -806,6 +823,8 @@ function wsc_is_game(_s) {
 	// Games from before sizes
 	if (!struct_exists(_s, "inches")) { _s.inches = WSC_SIZE_MIN; }
 	if (!struct_exists(_s, "phone")) { wsc_add_phone(_s); }
+	// Games from before she had texts of her own
+	if (!struct_exists(_s.phone, "hers")) { _s.phone.hers = wsc_new_hers(); }
 	return true;
 }
 function wsc_save(s) { return wsc_write(WSC_SAVE_FILE, s); }

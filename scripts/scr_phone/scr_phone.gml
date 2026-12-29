@@ -1,11 +1,14 @@
 // The smartphone: whose numbers you have, the messages, and what comes from the store.
 // What people write is in scr_texts, what the store sells in scr_store, the screens in scr_ui_phone.
 //
-// s.phone holds { people, latest, orders, owned }.
+// s.phone holds { people, hers, latest, orders, owned }.
 //   people[$ name]: { number, ignored, chat, unread, sent, ask, ask_day, about, had }
 //     chat: [{ me, text, day }]    sent: the day you last started a conversation
 //     ask: the text of theirs that is waiting for an answer, or ""    had: the day each text last came
 //     about: the rival she was with when she wrote, or ""
+
+//   hers[$ rival]: her own chat with him, { number, chat, unread, had }. In it, "me" is her, and "level"
+//     is how far it had gone. It goes on whether or not you have the interceptor to read it with.
 
 // How friendly somebody has to be before you can ask for their number
 #macro WSC_NUMBER_AT 30
@@ -18,7 +21,7 @@ function wsc_new_phone() {
 	for (var _i = 0; _i < array_length(global.wsc_phone_ids); _i++) {
 		_people[$ global.wsc_phone_ids[_i]] = { number: false, ignored: false, chat: [], unread: 0, sent: 0, ask: "", ask_day: 0, about: "", had: {} };
 	}
-	return { people: _people, latest: "", orders: [], owned: {} };
+	return { people: _people, hers: wsc_new_hers(), latest: "", orders: [], owned: {} };
 }
 /// @desc Gives a phone to a game from before phones, with the numbers you would have by now.
 function wsc_add_phone(s) {
@@ -210,6 +213,102 @@ function wsc_texts_due(s, _who) {
 		else if (!(_e[$ "once"] ?? false) && s.day - _had[$ _e.key] >= 21) { array_push(_old, _e); }
 	}
 	return (array_length(_new) > 0) ? _new : _old;
+}
+
+// ----- Her own texts -----
+// Her interest in a rival when he asks for her number
+#macro WSC_HIS_NUMBER_AT 25
+
+function wsc_new_hers() {
+	var _out = {};
+	for (var _i = 0; _i < array_length(global.wsc_rival_ids); _i++) {
+		_out[$ global.wsc_rival_ids[_i]] = { number: false, chat: [], unread: 0, had: {} };
+	}
+	return _out;
+}
+function wsc_can_intercept(s) { return wsc_owned(s, "interceptor") > 0; }
+/// @desc How bold they are with each other: a place in "levels", 0 to 4.
+function wsc_hers_level(s, r) {
+	return wsc_stage(s.rivals[$ r].heat) + ((s.rivals[$ r].heat >= 82) ? 1 : 0);
+}
+/// @desc He asks for her number, once she likes him enough. Called when they meet.
+function wsc_hers_ask(s, r) {
+	var _c = s.phone.hers[$ r];
+	if (_c.number || s.rivals[$ r].heat < WSC_HIS_NUMBER_AT) { return; }
+	_c.number = true;
+	wsc_hers_add(s, r, global.wsc_her_texts[$ r].hello, 0);
+}
+/// @desc Adds an exchange to their chat. A text that starts with ">" is hers.
+function wsc_hers_add(s, r, _lines, _level) {
+	var _c = s.phone.hers[$ r];
+	var _p = s.plan[2];
+	for (var _i = 0; _i < array_length(_lines); _i++) {
+		var _me = string_copy(_lines[_i], 1, 1) == ">";
+		var _text = _me ? string_copy(_lines[_i], 2, string_length(_lines[_i]) - 1) : _lines[_i];
+		_text = wsc_say(s, string_replace_all(_text, "{said}", _p.said), r);
+		array_push(_c.chat, { me: _me, text: _text, day: s.day, level: _level });
+		_c.unread += 1;
+	}
+	while (array_length(_c.chat) > WSC_CHAT_MAX) { array_delete(_c.chat, 0, 1); }
+	_c.unread = min(_c.unread, array_length(_c.chat));
+}
+/// @desc Picks an exchange from a list that has not been used for three weeks. Returns whether there was one.
+function wsc_hers_from(s, r, _name, _list, _level) {
+	var _had = s.phone.hers[$ r].had;
+	var _free = [];
+	for (var _i = 0; _i < array_length(_list); _i++) {
+		var _key = _name + string(_i);
+		if (!struct_exists(_had, _key) || s.day - _had[$ _key] >= 21) { array_push(_free, _i); }
+	}
+	if (array_length(_free) == 0) { return false; }
+	var _n = wsc_pick(s, _free);
+	_had[$ _name + string(_n)] = s.day;
+	wsc_hers_add(s, r, _list[_n], _level);
+	return true;
+}
+/// @desc In every new part of the day, she and the men may write to each other.
+function wsc_hers_tick(s) {
+	for (var _i = 0; _i < array_length(global.wsc_rival_ids); _i++) {
+		var r = global.wsc_rival_ids[_i];
+		if (!s.phone.hers[$ r].number) { continue; }
+		var _t = global.wsc_her_texts[$ r];
+		var _level = wsc_hers_level(s, r);
+		var _now = s.plan[s.phase];
+		var _later = s.plan[2];
+		if (s.phase == 0 && s.gone == "" && _later.secret && _later.r == r) {
+			// They are meeting tonight, and this is where it says so
+			var _own = (s.stage > 0 && !s.open) ? [["What did you tell {you}?", ">\"{said}.\" He didn't even look up."]] : [];
+			for (var _j = 0; _j < array_length(_t.tonight); _j++) { array_push(_own, _t.tonight[_j]); }
+			wsc_hers_from(s, r, "tonight", _own, max(2, _level));
+			continue;
+		}
+		// Nobody writes while they are in the same room
+		if (_now.r == r || wsc_rnd(s) > 0.05 + (s.rivals[$ r].heat / 420)) { continue; }
+		var _dice = wsc_rnd(s);
+		if (s.gone == r && _dice < 0.4 && wsc_hers_from(s, r, "couple", _t.couple, 3)) { continue; }
+		if (_level >= 2 && s.gone == "" && _dice < 0.25) {
+			if (s.open && wsc_hers_from(s, r, "open", global.wsc_her_texts_open, _level)) { continue; }
+			if (!s.open && s.stage > 0 && wsc_hers_from(s, r, "behind", global.wsc_her_texts_behind, _level)) { continue; }
+		}
+		if (_level >= 3 && s.her.preg.by == "" && wsc_fertile(s, s.her) && _dice > 0.6 && wsc_hers_from(s, r, "fertile", global.wsc_her_texts_fertile, _level)) { continue; }
+		wsc_hers_from(s, r, "level" + string(_level) + "_", _t.levels[_level], _level);
+	}
+}
+/// @desc You read one of her chats, and find out what it gives away.
+function wsc_hers_read(s, r) {
+	var _c = s.phone.hers[$ r];
+	var _most = 0;
+	for (var _i = 0; _i < array_length(_c.chat); _i++) { _most = max(_most, _c.chat[_i].level); }
+	s.rivals[$ r].known = max(s.rivals[$ r].known, min(3, _most));
+	// The first look at something new does something to you
+	if (_c.unread > 0 && _most >= 2) { wsc_fx(s, { taste: 2 }); }
+	_c.unread = 0;
+}
+function wsc_unread_hers(s) {
+	if (!wsc_can_intercept(s)) { return 0; }
+	var _n = 0;
+	for (var _i = 0; _i < array_length(global.wsc_rival_ids); _i++) { _n += s.phone.hers[$ global.wsc_rival_ids[_i]].unread; }
+	return _n;
 }
 
 // ----- The store -----
