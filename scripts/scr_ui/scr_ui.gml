@@ -53,7 +53,7 @@ function ui_start() {
 #macro UI_SETTINGS_FILE "who_she_chose_settings.json"
 
 function ui_load_settings() {
-	var _out = { fullscreen: false, volume: 1 };
+	var _out = { fullscreen: false, volume: 1, fast_texts: false };
 	if (!file_exists(UI_SETTINGS_FILE)) { return _out; }
 	var _f = file_text_open_read(UI_SETTINGS_FILE);
 	if (_f < 0) { return _out; }
@@ -63,6 +63,7 @@ function ui_load_settings() {
 		var _data = json_parse(_t);
 		_out.fullscreen = bool(_data.fullscreen);
 		_out.volume = clamp(_data.volume, 0, 1);
+		_out.fast_texts = bool(_data[$ "fast_texts"] ?? false);
 	} catch (_error) {
 		show_debug_message("Settings could not be read: " + string(_error));
 	}

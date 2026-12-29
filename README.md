@@ -16,7 +16,7 @@ Click a place on the town map to see what you can do there. Click, Space or Ente
 - Conception is decided on ovulation day. Everyone who was with her in the five days before competes on timing, fertility and how much she wants him.
 - She tells you her plans each day. Once she is close to a rival, some of them are lies. Follow her, look at her phone or ask Ines.
 - Watching raises its own stat, which opens an arrangement with terms, inviting rivals, and giving up your chance on purpose. It also gives you a short fertility boost.
-- Your phone has messages and a store. Get friendly enough with somebody, rivals included, and you can ask for their number. Then they text you now and then, and you can text them once a day. It takes no time. The phone opens by itself when a text comes, unless you ignore that person in Messages.
+- Your phone has messages and a store. Get friendly enough with somebody, rivals included, and you can ask for their number. Then they text you now and then, and you can text them once a day. It takes no time. The phone opens by itself when a text comes, unless you ignore that person in Messages. The 2x button in a chat makes replies come twice as fast.
 - Three side characters offer other ways to have an heir, at some risk.
 - There are 14 endings, and doing nothing leads to some of them.
 

@@ -3,7 +3,8 @@
 
 #macro COL_SEA make_colour_rgb(38, 166, 154)
 #macro COL_SEA_LOW make_colour_rgb(16, 78, 78)
-#macro UI_TALK_WAIT 70
+// How long somebody types for, in steps
+#macro UI_TALK_WAIT 100
 
 global.ui_apps = [
 	{ key: "texts", name: "Messages", icon: "message-circle" },
@@ -37,6 +38,11 @@ function ui_phone_clicked(u, _kind, _arg) {
 				u.s.phone.people[$ _arg].unread = 0;
 				wsc_save(u.s);
 			}
+			return true;
+		case "fast_texts":
+			// One setting for every chat, kept with full screen and volume
+			u.settings.fast_texts = !u.settings.fast_texts;
+			ui_save_settings();
 			return true;
 		case "ignore":
 			u.s.phone.people[$ _arg].ignored = !wsc_is_ignored(u.s, _arg);
@@ -74,7 +80,8 @@ function ui_phone_typing(p, _who) { return p.wait > 0 && p.typing == _who; }
 /// @desc Once a step, whether or not the phone is open.
 function ui_phone_wait(u) {
 	if (u.phone.wait <= 0) { return; }
-	if (u.phone.wait > 1) { u.phone.wait -= 1; }
+	var _speed = u.settings.fast_texts ? 2 : 1;
+	if (u.phone.wait > _speed) { u.phone.wait -= _speed; }
 	else { ui_phone_land(u); }
 }
 /// @desc The text that was being typed arrives, with the sound for where you are looking.
@@ -130,7 +137,7 @@ function ui_phone_ring(u, _before) {
 	ui_open_menu(u, "phone");
 	ui_phone_clicked(u, "chat", _who);
 	u.phone.by_itself = true;
-	ui_phone_type(u.phone, _who, UI_TALK_WAIT / 2, true);
+	ui_phone_type(u.phone, _who, UI_TALK_WAIT, true);
 }
 /// @desc A small round number, such as how many texts are unread.
 function ui_badge(_x, _y, _n) {
@@ -239,6 +246,7 @@ function ui_phone_texts(u, s, _x, _y) {
 				// A reply that is still being typed does not show yet
 				var _m = _p.chat[max(0, array_length(_p.chat) - (ui_phone_typing(u.phone, _k) ? 2 : 1))];
 				_last = (_m.me ? "You: " : "") + _m.text;
+				if (ui_phone_typing(u.phone, _k)) { _last = _name + " is typing..."; }
 				ui_label(_x + 292, _ry + 22, (_m.day == s.day) ? "Today" : "Day " + string(_m.day), u.small, COL_DIM, fa_right);
 			}
 			ui_label(_x + 86, _ry + 46, _last, u.small, (_p.unread > 0) ? COL_HOT : COL_DIM, fa_left, 206);
@@ -255,7 +263,8 @@ function ui_phone_chat(u, s, _x, _y) {
 	var _chat = s.phone.people[$ p.who].chat;
 	ui_phone_top(u, _x, _y, "");
 	ui_face(p.who, _x + 98, _y + 60, 48);
-	ui_label(_x + 132, _y + 61, wsc_person_name(s, p.who), u.head, COL_INK, fa_left, 88);
+	ui_label(_x + 132, _y + 61, wsc_person_name(s, p.who), u.head, COL_INK, fa_left, 80);
+	ui_button(_x + 304, _y + 40, 94, 40, "2x", "fast-forward", "fast_texts", "", u.settings.fast_texts ? "main" : "dark");
 
 	// What you can write, from the bottom up
 	var _bottom = _y + 680;
@@ -289,8 +298,11 @@ function ui_phone_chat(u, s, _x, _y) {
 		_from = array_length(_chat) - 2;
 		_at -= 38;
 		ui_panel(_x + 14, _at, 66, 34, COL_LIFT, 1, 17);
-		for (var _d = 0; _d < 3; _d++) { ui_disc(_x + 32 + (_d * 15), _at + 17 + (sin((u.time / 6) - _d) * 3), 4, COL_INK); }
+		for (var _d = 0; _d < 3; _d++) { ui_disc(_x + 32 + (_d * 15), _at + 17 + (sin((u.time / (u.settings.fast_texts ? 3 : 6)) - _d) * 3), 4, COL_INK); }
+		ui_label(_x + 90, _at + 17, wsc_person_name(s, p.who) + " is typing...", u.small, COL_DIM, fa_left, 300);
 	}
+	// Room for the button that goes back down
+	if (p.back > 0) { _at -= 48; }
 	var _i = _from;
 	while (_i >= 0) {
 		var _m = _chat[_i];
@@ -309,8 +321,8 @@ function ui_phone_chat(u, s, _x, _y) {
 		}
 		_i--;
 	}
-	if (_i >= 0 && !_typing) { ui_button(_x + 222, _y + 40, 84, 40, "Older", "", "chat_older"); }
-	if (p.back > 0) { ui_button(_x + 312, _y + 40, 86, 40, "Newer", "", "chat_newer"); }
+	if (_i >= 0 && !_typing) { ui_button(_x + 214, _y + 40, 84, 40, "Older", "", "chat_older"); }
+	if (p.back > 0) { ui_button(_x + 156, _bottom - 50, 100, 38, "Newer", "", "chat_newer"); }
 }
 
 // ----- Limpopo -----
