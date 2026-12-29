@@ -134,10 +134,12 @@ function ui_move(u) {
 	u.sheet_in = lerp(u.sheet_in, (u.sheet != "") ? 1 : 0, 0.25);
 	u.menu_in = lerp(u.menu_in, (u.menu != "") ? 1 : 0, 0.3);
 	u.town_in = min(1, u.town_in + 0.03);
-	u.typed = min(string_length(u.page_text), u.typed + 2.5);
-	if (u.banner > 0) { u.banner -= 1; }
+	// What happened waits behind the phone
+	if (u.menu != "phone") {
+		u.typed = min(string_length(u.page_text), u.typed + 2.5);
+		if (u.banner > 0) { u.banner -= 1; }
+	}
 	if (u.float_time > 0) { u.float_time -= 1; }
-	if (u.phone.toast_time > 0 && u.menu == "" && !is_struct(u.scene)) { u.phone.toast_time -= 1; }
 	// The main menu goes slowly through the day
 	if (u.screen == "title" && u.time % 540 == 0) { ui_set_town(u, (u.town + 1) % 3); }
 }
@@ -149,7 +151,7 @@ function ui_set_town(u, _phase) {
 }
 /// @desc Escape goes back one step.
 function ui_escape(u) {
-	if (u.menu == "phone" && u.phone.app != "home") { ui_clicked("phone_back", ""); }
+	if (u.menu == "phone" && u.phone.app != "home" && !u.phone.by_itself) { ui_clicked("phone_back", ""); }
 	else if (u.menu != "") { ui_clicked("menu_close", ""); }
 	else if (u.screen == "setup" || u.screen == "ending") { ui_clicked("title", ""); }
 	else if (u.sheet != "") { ui_clicked("sheet", ""); }
@@ -319,17 +321,17 @@ function ui_play(_how, _arg) {
 	var _before = ui_snapshot(s);
 	var _when = (s.day * 3) + s.phase;
 	var _stage = s.stage;
-	var _texts = s.phone.count;
+	var _texts = ui_phone_count(s);
 	if (_how == "act") { wsc_act(s, _arg); }
 	if (_how == "choice") { wsc_choose(s, _arg); }
 	if (_how == "skip") { wsc_skip_day(s); }
 	ui_float_changes(u, _before, ui_snapshot(s));
 	ui_after_move((s.day * 3) + s.phase != _when);
-	if (s.phone.count > _texts && !s.over) { ui_phone_ring(u); }
 	if (s.stage > _stage && !s.over) {
 		u.banner = 150;
 		u.banner_text = (s.stage == 2) ? "Married to " + s.her_name : "Dating " + s.her_name;
 	}
+	ui_phone_ring(u, _texts);
 }
 function ui_after_move(_time_passed) {
 	var u = global.ui;

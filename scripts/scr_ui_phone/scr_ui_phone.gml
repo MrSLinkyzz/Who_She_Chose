@@ -13,13 +13,14 @@ global.ui_apps = [
 function ui_new_phone() {
 	return {
 		app: "home", who: "her", back: 0, wait: 0, category: "all", page: 0, note: "",
-		// a text that has just come in, shown over the town for a moment
-		toast: "", toast_time: 0
+		// whose new text the phone is about to open, and whether it opened without being asked
+		ringing: "", by_itself: false
 	};
 }
 /// @desc What a click on the phone does. Returns false if the click was not for the phone.
 function ui_phone_clicked(u, _kind, _arg) {
 	var p = u.phone;
+	if (_kind == "app" || _kind == "chat" || _kind == "phone_back") { p.by_itself = false; }
 	switch (_kind) {
 		case "app":
 			p.app = _arg;
@@ -36,10 +37,9 @@ function ui_phone_clicked(u, _kind, _arg) {
 				wsc_save(u.s);
 			}
 			return true;
-		case "toast":
-			p.toast_time = 0;
-			ui_open_menu(u, "phone");
-			ui_phone_clicked(u, "chat", p.toast);
+		case "ignore":
+			u.s.phone.people[$ _arg].ignored = !wsc_is_ignored(u.s, _arg);
+			wsc_save(u.s);
 			return true;
 		case "phone_back": p.app = (p.app == "chat") ? "texts" : "home"; return true;
 		case "chat_older": p.back = min(p.back + 1, max(0, array_length(u.s.phone.people[$ p.who].chat) - 1)); return true;
@@ -75,24 +75,30 @@ function ui_phone_step(u) {
 		if (keyboard_check_pressed(ord(string(_n)))) { ui_clicked("send", _list[_n - 1].index); return; }
 	}
 }
-/// @desc Shows the newest text over the town.
-function ui_phone_ring(u) {
-	u.phone.toast = u.s.phone.latest;
-	u.phone.toast_time = 420;
+/// @desc How many texts each person has sent that you have not read, to compare after a move.
+function ui_phone_count(s) {
+	var _out = {};
+	for (var _i = 0; _i < array_length(global.wsc_phone_ids); _i++) {
+		_out[$ global.wsc_phone_ids[_i]] = s.phone.people[$ global.wsc_phone_ids[_i]].unread;
+	}
+	return _out;
 }
-function ui_draw_toast(u, s) {
-	var p = u.phone;
-	if (p.toast_time <= 0 || is_struct(u.scene)) { return; }
-	var _chat = s.phone.people[$ p.toast].chat;
-	if (s.phone.people[$ p.toast].unread == 0) { p.toast_time = 0; return; }
-	var _a = min(1, p.toast_time / 20);
-	var _y = 78 - (max(0, p.toast_time - 408) * 4);
-	var _over = ui_hit(14, _y, 366, 64, "toast") > 0;
-	ui_card(14, _y, 366, 64, _over ? COL_OVER : COL_BG, _a, 18);
-	ui_face(p.toast, 48, _y + 32, 46, _a);
-	ui_label(80, _y + 21, wsc_person_name(s, p.toast), u.bold, COL_HOT, fa_left, 200, _a);
-	ui_label(80, _y + 44, _chat[array_length(_chat) - 1].text, u.small, COL_INK, fa_left, 286, _a);
-	ui_icon("message-circle", 356, _y + 21, 18, COL_DIM, _a);
+/// @desc After a move: remembers whose text to open, the last to write if there were several.
+function ui_phone_ring(u, _before) {
+	var s = u.s;
+	for (var _i = 0; _i < array_length(global.wsc_phone_ids); _i++) {
+		var _k = global.wsc_phone_ids[_i];
+		if (s.phone.people[$ _k].unread <= _before[$ _k] || wsc_is_ignored(s, _k)) { continue; }
+		if (u.phone.ringing == "" || _k == s.phone.latest) { u.phone.ringing = _k; }
+	}
+	// It waits until a scene is over
+	if (u.phone.ringing == "" || u.menu != "" || is_struct(u.scene) || s.over) { return; }
+	var _who = u.phone.ringing;
+	u.phone.ringing = "";
+	ui_open_menu(u, "phone");
+	ui_phone_clicked(u, "chat", _who);
+	u.phone.by_itself = true;
+	u.phone.wait = UI_TALK_WAIT / 2;
 }
 /// @desc A small round number, such as how many texts are unread.
 function ui_badge(_x, _y, _n) {
@@ -192,17 +198,22 @@ function ui_phone_texts(u, s, _x, _y) {
 				continue;
 			}
 			var _over = ui_hit(_x + 14, _ry, 384, 66, "chat", _k) > 0;
-			var _last = "";
+			var _quiet = wsc_is_ignored(s, _k);
+			var _last = "Say something";
 			ui_panel(_x + 14, _ry, 384, 66, _over ? COL_OVER : COL_LIFT, 1, 16);
-			ui_face(_k, _x + 50, _ry + 33, 52);
-			ui_label(_x + 86, _ry + 22, _name, u.bold, COL_INK, fa_left, 200);
+			ui_face(_k, _x + 50, _ry + 33, 52, _quiet ? 0.6 : 1);
+			ui_label(_x + 86, _ry + 22, _name, u.bold, COL_INK, fa_left, 116);
 			if (array_length(_p.chat) > 0) {
 				var _m = _p.chat[array_length(_p.chat) - 1];
 				_last = (_m.me ? "You: " : "") + _m.text;
-				ui_label(_x + 384, _ry + 22, (_m.day == s.day) ? "Today" : "Day " + string(_m.day), u.small, COL_DIM, fa_right);
+				ui_label(_x + 292, _ry + 22, (_m.day == s.day) ? "Today" : "Day " + string(_m.day), u.small, COL_DIM, fa_right);
 			}
-			ui_label(_x + 86, _ry + 46, (_last == "") ? "Say something" : _last, u.small, (_p.unread > 0) ? COL_HOT : COL_DIM, fa_left, 264);
-			ui_badge(_x + 374, _ry + 46, _p.unread);
+			ui_label(_x + 86, _ry + 46, _last, u.small, (_p.unread > 0) ? COL_HOT : COL_DIM, fa_left, 206);
+			ui_badge(_x + 72, _ry + 14, _p.unread);
+			// Ignored people can still write, but the phone does not open for them
+			var _on = ui_hit(_x + 304, _ry + 13, 84, 40, "ignore", _k) > 0;
+			ui_panel(_x + 304, _ry + 13, 84, 40, _on ? COL_PLUM : (_quiet ? COL_ROSE : COL_DEEP), 1, 14);
+			ui_label(_x + 346, _ry + 33, _quiet ? "Ignored" : "Ignore", u.small, (_quiet && !_on) ? COL_DEEP : COL_INK, fa_center, 80);
 		}
 	}
 }

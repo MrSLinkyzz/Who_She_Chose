@@ -160,7 +160,6 @@ function ui_draw_game(u) {
 		u.tier = 1;
 		ui_draw_scene(u, s);
 	}
-	ui_draw_toast(u, s);
 	ui_draw_banner(u);
 	ui_draw_floats(u);
 }

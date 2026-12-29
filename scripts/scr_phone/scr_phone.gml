@@ -1,8 +1,8 @@
 // The smartphone: whose numbers you have, the messages, and what comes from the store.
 // What people write is in scr_texts, what the store sells in scr_store, the screens in scr_ui_phone.
 //
-// s.phone holds { people, latest, count, orders, owned }.
-//   people[$ name]: { number, chat, unread, sent, ask, ask_day, about, had }
+// s.phone holds { people, latest, orders, owned }.
+//   people[$ name]: { number, ignored, chat, unread, sent, ask, ask_day, about, had }
 //     chat: [{ me, text, day }]    sent: the day you last started a conversation
 //     ask: the text of theirs that is waiting for an answer, or ""    had: the day each text last came
 //     about: the rival she was with when she wrote, or ""
@@ -16,9 +16,9 @@ global.wsc_phone_ids = ["her", "jonah", "dorian", "eli", "victor", "tess", "noor
 function wsc_new_phone() {
 	var _people = {};
 	for (var _i = 0; _i < array_length(global.wsc_phone_ids); _i++) {
-		_people[$ global.wsc_phone_ids[_i]] = { number: false, chat: [], unread: 0, sent: 0, ask: "", ask_day: 0, about: "", had: {} };
+		_people[$ global.wsc_phone_ids[_i]] = { number: false, ignored: false, chat: [], unread: 0, sent: 0, ask: "", ask_day: 0, about: "", had: {} };
 	}
-	return { people: _people, latest: "", count: 0, orders: [], owned: {} };
+	return { people: _people, latest: "", orders: [], owned: {} };
 }
 /// @desc Gives a phone to a game from before phones, with the numbers you would have by now.
 function wsc_add_phone(s) {
@@ -47,6 +47,8 @@ function wsc_friendly(s, _who) {
 	return wsc_is_rival(_who) ? s.rivals[$ _who].pal : s.women[$ _who].bond;
 }
 function wsc_has_number(s, _who) { return s.phone.people[$ _who].number; }
+/// @desc Texts from somebody you ignore still arrive, but the phone does not open by itself.
+function wsc_is_ignored(s, _who) { return s.phone.people[$ _who][$ "ignored"] ?? false; }
 /// @desc Why you cannot ask for a number yet, or "".
 function wsc_number_need(s, _who) {
 	if (wsc_friendly(s, _who) >= WSC_NUMBER_AT) { return ""; }
@@ -88,7 +90,6 @@ function wsc_text_in(s, _who, _text) {
 	wsc_chat_add(s, _who, false, _text);
 	s.phone.people[$ _who].unread += 1;
 	s.phone.latest = _who;
-	s.phone.count += 1;
 }
 function wsc_unread(s) {
 	var _n = 0;
