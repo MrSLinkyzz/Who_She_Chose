@@ -17,17 +17,18 @@ Brandon asked for this look on 29 December 2026. Everything added to the game sh
 - **Eyes:** medium sized. The iris is dark at the top and glows at the bottom, with one large light and one tiny one. The women get one small outer lash.
 - **Nose and mouth:** one small stroke and a touch of shade for the nose, a simple curved line for a calm smile.
 - **Hair:** large locks with a crisp darker side, tips a little lighter than the roots, and a few slim points of light on the crown. No single strands.
+- **Necklaces:** a chain starts and ends at the two sides of the neck, so it reads as going all the way round. Use `chain` in `portraits.mjs`.
 - **Behind them:** an evening sky in the person's own colour, deep at the top and bright at the horizon, with a few stars, tall clouds lit along the edge, dark hills with tiny lights, and soft discs of light. A circle with a cream rim.
 
 | Person | Name in code | Looks | Colour |
 | --- | --- | --- | --- |
-| Mara | `her` | Long brown hair, brown eyes, teal top with a pale collar | Pink |
+| Mara | `her` | Shoulder-length brown hair that flips out at the ends, brown eyes, teal top with a pale collar, gold necklace with a pink drop | Pink |
 | Dorian | `dorian` | Very short black hair, full beard, dark vest with orange trim | Orange |
 | Victor | `victor` | Late thirties, dark swept hair, grey temples, blue eyes, suit | Slate blue |
 | Eli | `eli` | Long dark hair, violet eyes, small gold earring, purple shirt | Purple |
 | Jonah | `jonah` | Ginger hair and beard, round glasses, cream jumper | Green |
-| Tess | `tess` | Blonde hair in a bun, blue eyes, freckles, dungarees | Apricot |
-| Noor | `noor` | Dark curls, gold hoops, open smile, coral top | Teal |
+| Tess | `tess` | Blonde hair in a bun, blue eyes, freckles, dungarees, gold necklace with a blue drop | Apricot |
+| Noor | `noor` | Dark curls, gold hoops, gold necklace, open smile, coral top | Teal |
 | Ines | `ines` | Dark bob with a fringe, red glasses, blazer | Lime |
 | Adam, the player | `you` | Short brown hair, brown eyes, light stubble, lime hoodie | Rose |
 
