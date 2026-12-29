@@ -94,11 +94,11 @@ function ui_draw_setup(u) {
 		ui_label(_x + 18, 166, u.names[$ _f] + _caret, u.body, COL_INK);
 	}
 	ui_text(163, 208, "What you were born with", u.head, COL_INK);
-	ui_label(1203, 224, "Every trait starts at 0, plus what you pick here.", u.small, COL_DIM, fa_right);
+	ui_label(480, 224, "Everything starts at 0, plus what you pick here.", u.small, COL_DIM, fa_left, 400);
+	ui_button(891, 200, 312, 40, "Unlock with Gene Points", "dna", "menu", "upgrades");
 	for (var _i = 0; _i < array_length(global.wsc_upgrade_ids); _i++) {
 		ui_pick_row(u, 163 + ((_i % 2) * 528), 246 + (floor(_i / 2) * 50), _i);
 	}
-	ui_button(691, 346, 512, 42, "Unlock more with Gene Points", "dna", "menu", "upgrades");
 	ui_text(163, 408, "How long the game lasts", u.head, COL_INK);
 	for (var _i = 0; _i < 3; _i++) {
 		var _l = global.wsc_lengths[_i];

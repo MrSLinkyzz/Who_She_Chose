@@ -14,12 +14,13 @@
 #macro WSC_SIZE_MAX 8
 #macro WSC_BORN_STEP 10
 
-global.wsc_upgrade_ids = ["body", "charm", "status", "care", "inches"];
+global.wsc_upgrade_ids = ["body", "charm", "status", "care", "watching", "inches"];
 global.wsc_upgrades = {
 	body: wsc_trait_upgrade("Body", "Strength, and fertility"),
 	charm: wsc_trait_upgrade("Charm", "Wit and good company"),
 	status: wsc_trait_upgrade("Status", "Money and a future"),
 	care: wsc_trait_upgrade("Care", "Noticing, and acting on it"),
+	watching: wsc_trait_upgrade("Watching", "Opens the watching choices sooner"),
 	inches: {
 		name: "Penis size",
 		note: "She wants you more often after your first time",
@@ -28,7 +29,7 @@ global.wsc_upgrades = {
 		next: ["4 inches", "5 inches", "6 inches", "7 inches", "8 inches"]
 	}
 };
-/// @desc An upgrade that raises what a trait starts at.
+/// @desc An upgrade that raises what a trait, or Watching, starts at.
 function wsc_trait_upgrade(_name, _note) {
 	var _out = { name: _name, note: _note, costs: [10, 20, 30, 40, 50], steps: ["+0"], next: [] };
 	for (var _i = 1; _i <= 5; _i++) {
@@ -84,13 +85,14 @@ function wsc_allowed_picks(_mine, _picks) {
 	}
 	return _out;
 }
-/// @desc The traits you start with, for wsc_new_game.
+/// @desc The traits you start with, and Watching (which the engine calls taste), for wsc_new_game.
 function wsc_born(_picks) {
 	var _out = {};
 	for (var _i = 0; _i < array_length(global.wsc_trait_ids); _i++) {
 		var _k = global.wsc_trait_ids[_i];
 		_out[$ _k] = _picks[$ _k] * WSC_BORN_STEP;
 	}
+	_out.taste = _picks[$ "watching"] * WSC_BORN_STEP;
 	return _out;
 }
 /// @desc How much likelier she is to want you, 0 to 0.2. It only counts after the first time.

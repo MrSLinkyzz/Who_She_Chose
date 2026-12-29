@@ -1,5 +1,5 @@
 // Plays whole games of the GameMaker version with simple bots, without GameMaker.
-// Usage: node sim.mjs [games per bot] [upgrade level of every trait, 0 to 5]
+// Usage: node sim.mjs [games per bot] [upgrade level of every trait and Watching, 0 to 5]
 import {compile,natives} from './emu.mjs';import fs from 'fs';
 const spec=fs.readFileSync('node_modules/@bscotch/gml-parser/assets/GmlSpec.xml','utf8');const nat=new Set([...spec.matchAll(/<(?:Function|Variable|Constant)[^>]*? ?Name="(\w+)"/g)].map(m=>m[1]));for(const d of fs.readdirSync('../../sprites'))nat.add(d);
 const R='../../';const src=['scr_actions','scr_data','scr_engine','scr_outcomes','scr_scenes','scr_ui','scr_ui_kit','scr_ui_menus','scr_ui_screens','scr_upgrades'].map(n=>[n,fs.readFileSync(R+'scripts/'+n+'/'+n+'.gml','utf8')]);src.push(['obj_create','ui_start();'],['obj_step','ui_step();'],['obj_draw','ui_draw();']);
@@ -25,7 +25,7 @@ devoted:{act:s=>{if(s.energy<25)return'rest';const at=s.her.wants.length?s.her.w
 watcher:{act:s=>s.energy<25?'rest':can(s,'askout')?'askout':can(s,'propose')?'propose':can(s,'children')?'children':s.stage===0&&Math.random()<.6?first(s,['join','cook','talk','follow','rest']):work(s)?'shift':s.phase===2&&s.boost>0&&fert(s)&&s.yielded===''?first(s,['love','watch','waitup','follow','rest']):first(s,[r(['invite','yield']),'yield','watch','waitup',s.taste>=30?'confront':'follow','follow','talk','rest']),ch:s=>{const c=F.wsc_scene(s);const f=t=>c.choices.find(x=>x.label.includes(t));return(f('Stay and watch')||f('know everything')||f('No rules')||f('Say it')||(c.name==='invite'?c.choices[0]:c.choices.at(-1))).index}},
 neighbour:{act:s=>s.energy<25?'rest':work(s)?'shift':s.phase===2?first(s,[r(['noor','love','cook']),'noor','rest']):s.phase===1?first(s,[r(['tess','ines']),'tess','rest']):first(s,[r(['tess','read']),'rest']),ch:c0}};
 const seenS=new Set,seenA=new Set,seenC=new Set;
-const LV=10*(+process.argv[3]||0);const born=(v=LV)=>({body:v,charm:v,status:v,care:v});
+const LV=10*(+process.argv[3]||0);const born=(v=LV)=>({body:v,charm:v,status:v,care:v,taste:v});
 function play(b,days,pressure,start=born()){let s=F.wsc_new_game({you:'Adam',line:'Vale',her:'Mara',days,pressure,born:start,seed:1+Math.floor(Math.random()*2147483000)});let n=0,dd=0,dm=0;
  while(!s.over){if(++n>5000)throw Error('stuck');if(s.queue.length){const c=F.wsc_scene(s);seenS.add(c.name);if(/\{\w+\}|undefined|NaN/.test(JSON.stringify(c)))throw Error(JSON.stringify(c));if(!c.choices.length)throw Error('dead scene');const i=b.ch(s);seenC.add(c.name+i);if(!F.wsc_choose(s,i))throw Error('choice')}else{const a=b.act(s);seenA.add(a);if(!F.wsc_act(s,a))throw Error('act '+a);}
   if(s.stage===1&&!dd)dd=s.day;if(s.stage===2&&!dm)dm=s.day;

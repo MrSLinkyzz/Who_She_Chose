@@ -47,7 +47,7 @@ function wsc_no_child() {
 }
 
 /// @desc Starts a game. _o: { you, line, her, days, pressure, seed, inches, born }.
-/// born holds the traits you start with, such as { body: 20 }. It and inches may be left out
+/// born holds what you start with, such as { body: 20, taste: 10 }. It and inches may be left out
 function wsc_new_game(_o) {
 	var s = {
 		v: 1, rng: _o.seed,
@@ -73,6 +73,7 @@ function wsc_new_game(_o) {
 		var _trait = global.wsc_trait_ids[_i];
 		s.you[$ _trait] = wsc_clamp(_born[$ _trait] ?? 0);
 	}
+	s.taste = wsc_clamp(_born[$ "taste"] ?? 0);
 
 	// What she is drawn to is dealt fresh every game.
 	var _left = [];
