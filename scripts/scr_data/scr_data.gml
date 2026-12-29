@@ -8,30 +8,6 @@ global.wsc_traits = {
 	status: { name: "Status", note: "Money, and a solid future." },
 	care: { name: "Care", note: "Attention. Noticing, and acting on it." }
 };
-global.wsc_origin_ids = ["grafter", "charmer", "climber", "keeper"];
-global.wsc_origins = {
-	grafter: {
-		name: "The grafter",
-		note: "You lift things for a living. Strong body.",
-		boost: "body"
-	},
-	charmer: {
-		name: "The charmer",
-		note: "You talk your way in, and usually out.",
-		boost: "charm"
-	},
-	climber: {
-		name: "The climber",
-		note: "Good job, better suit, extra savings.",
-		boost: "status",
-		money: 250
-	},
-	keeper: {
-		name: "The keeper",
-		note: "You remember birthdays. People lean on you.",
-		boost: "care"
-	}
-};
 global.wsc_pressure_ids = ["gentle", "standard", "ruthless"];
 global.wsc_pressure = {
 	gentle: { name: "Gentle", note: "Rivals are slow to act.", k: 0.7 },

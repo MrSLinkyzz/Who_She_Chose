@@ -94,11 +94,11 @@ function ui_draw_setup(u) {
 		ui_label(_x + 18, 166, u.names[$ _f] + _caret, u.body, COL_INK);
 	}
 	ui_text(163, 208, "What you were born with", u.head, COL_INK);
-	var _icons = ["dumbbell", "sparkles", "crown", "hand-heart"];
-	for (var _i = 0; _i < 4; _i++) {
-		var _k = global.wsc_origin_ids[_i];
-		ui_option(163 + (_i * 264), 244, 248, 146, global.wsc_origins[$ _k], u.origin == _k, "origin", _k, _icons[_i]);
+	ui_label(1203, 224, "Every trait starts at 0, plus what you pick here.", u.small, COL_DIM, fa_right);
+	for (var _i = 0; _i < array_length(global.wsc_upgrade_ids); _i++) {
+		ui_pick_row(u, 163 + ((_i % 2) * 528), 246 + (floor(_i / 2) * 50), _i);
 	}
+	ui_button(691, 346, 512, 42, "Unlock more with Gene Points", "dna", "menu", "upgrades");
 	ui_text(163, 408, "How long the game lasts", u.head, COL_INK);
 	for (var _i = 0; _i < 3; _i++) {
 		var _l = global.wsc_lengths[_i];
@@ -109,37 +109,35 @@ function ui_draw_setup(u) {
 		var _k = global.wsc_pressure_ids[_i];
 		ui_option(163 + (_i * 352), 568, 336, 70, global.wsc_pressure[$ _k], u.pressure == _k, "pressure", _k);
 	}
-	ui_button(163, 656, 160, 50, "Back", "arrow-left", "title");
-	// Size, up to what has been unlocked for good. A lock leads to the upgrades
-	ui_label(347, 681, "Penis size", u.bold, COL_INK);
-	for (var _i = WSC_SIZE_MIN; _i <= WSC_SIZE_MAX; _i++) {
-		var _x = 453 + ((_i - WSC_SIZE_MIN) * 75);
-		var _open = _i <= wsc_largest_size(u.mine);
-		var _picked = _i == u.inches;
-		var _over = ui_hit(_x, 656, 69, 50, _open ? "inches" : "menu", _open ? _i : "upgrades") > 0;
-		ui_panel(_x, 656, 69, 50, _picked ? COL_HOT : (_over ? COL_OVER : (_open ? COL_LIFT : COL_DEEP)), 1, 14);
-		if (_open) { ui_label(_x + 34, 681, string(_i) + " in", u.bold, _picked ? COL_DEEP : COL_INK, fa_center); }
-		else {
-			ui_icon("lock", _x + 17, 681, 16, COL_DIM);
-			ui_label(_x + 43, 681, string(_i) + " in", u.small, COL_DIM, fa_center);
-		}
-	}
+	ui_button(163, 656, 200, 50, "Back", "arrow-left", "title");
 	ui_button(923, 656, 280, 50, "Start day one", "play", "begin", "", "main");
 }
-function ui_option(_x, _y, _w, _h, _data, _picked, _kind, _arg, _icon = "") {
+/// @desc One upgrade on the new game form: pick any level that is unlocked. A lock leads to the upgrades.
+function ui_pick_row(u, _x, _y, _index) {
+	var _name = global.wsc_upgrade_ids[_index];
+	var _up = global.wsc_upgrades[$ _name];
+	ui_label(_x, _y + 21, _up.name, u.bold, COL_INK, fa_left, 98);
+	for (var _i = 0; _i < array_length(_up.steps); _i++) {
+		var _cx = _x + 104 + (_i * 68.8);
+		var _open = _i <= u.mine.owned[$ _name];
+		var _picked = _i == u.picks[$ _name];
+		var _over = ui_hit(_cx, _y, 64, 42, _open ? "pick" : "menu", _open ? (_index * 10) + _i : "upgrades") > 0;
+		ui_panel(_cx, _y, 64, 42, _picked ? COL_HOT : (_over ? COL_OVER : (_open ? COL_LIFT : COL_DEEP)), 1, 12);
+		if (_open) { ui_label(_cx + 32, _y + 21, _up.steps[_i], u.bold, _picked ? COL_DEEP : COL_INK, fa_center); }
+		else {
+			ui_icon("lock", _cx + 15, _y + 21, 14, COL_DIM);
+			ui_label(_cx + 40, _y + 21, _up.steps[_i], u.small, COL_DIM, fa_center);
+		}
+	}
+}
+function ui_option(_x, _y, _w, _h, _data, _picked, _kind, _arg) {
 	var u = global.ui;
 	var _over = ui_hit(_x, _y, _w, _h, _kind, _arg) > 0;
 	ui_panel(_x, _y, _w, _h, _picked ? COL_HOT : (_over ? COL_OVER : COL_LIFT), 1, 16);
 	var _ink = _picked ? COL_DEEP : COL_INK;
 	var _soft = _picked ? COL_PLUM : COL_DIM;
-	if (_icon != "") {
-		ui_icon(_icon, _x + (_w / 2), _y + 36, 38, _ink);
-		ui_text(_x + (_w / 2), _y + 64, _data.name, u.bold, _ink, _w, fa_center);
-		ui_text(_x + (_w / 2), _y + 92, _data.note, u.small, _soft, _w - 28, fa_center);
-	} else {
-		ui_label(_x + 18, _y + 23, _data.name, u.bold, _ink);
-		ui_label(_x + 18, _y + 47, _data.note, u.small, _soft, fa_left, _w - 36);
-	}
+	ui_label(_x + 18, _y + 23, _data.name, u.bold, _ink);
+	ui_label(_x + 18, _y + 47, _data.note, u.small, _soft, fa_left, _w - 36);
 }
 
 // ----- The town -----

@@ -33,14 +33,15 @@ function ui_start() {
 		floats: [], float_time: 0,
 		// new game form
 		field: "", names: { you: "Adam", line: "Vale", her: "Mara" },
-		origin: "keeper", days: 112, pressure: "standard", inches: WSC_SIZE_MIN,
+		days: 112, pressure: "standard", picks: {},
 		// permanent upgrades, shared by every game
 		mine: wsc_load_upgrades(), shop_note: "",
 		journal: [], journal_page: 0,
 		settings: ui_load_settings(), dragging: false
 	};
 	global.ui.save = wsc_load();
-	global.ui.inches = wsc_largest_size(global.ui.mine);
+	// Start from the best of everything that is unlocked
+	global.ui.picks = wsc_allowed_picks(global.ui.mine, global.ui.mine.owned);
 	audio_master_gain(global.ui.settings.volume);
 	if (global.ui.settings.fullscreen) { window_set_fullscreen(true); }
 	gpu_set_texfilter(true);
@@ -231,10 +232,12 @@ function ui_clicked(_kind, _arg) {
 		case "quit": game_end(); break;
 		// new game form
 		case "field": u.field = _arg; keyboard_string = u.names[$ _arg]; break;
-		case "origin": u.origin = _arg; break;
 		case "days": u.days = _arg; break;
 		case "pressure": u.pressure = _arg; break;
-		case "inches": u.inches = _arg; break;
+		case "pick":
+			// The upgrade and the level in one number: see ui_pick_row
+			u.picks[$ global.wsc_upgrade_ids[floor(_arg / 10)]] = _arg % 10;
+			break;
 		// permanent upgrades
 		case "buy":
 			var _up = global.wsc_upgrades[$ _arg];
@@ -244,13 +247,14 @@ function ui_clicked(_kind, _arg) {
 		case "buy_now":
 			var _got = wsc_buy_upgrade(u.mine, _arg);
 			u.shop_note = _got ? "Unlocked. You can choose it when you start a new game." : "That could not be bought.";
-			if (_got && _arg == "inches") { u.inches = wsc_largest_size(u.mine); }
+			if (_got) { u.picks[$ _arg] = u.mine.owned[$ _arg]; }
 			break;
 		case "begin":
+			var _picks = wsc_allowed_picks(u.mine, u.picks);
 			u.s = wsc_new_game({
 				you: ui_name(u.names.you, "Adam"), line: ui_name(u.names.line, "Vale"), her: ui_name(u.names.her, "Mara"),
-				origin: u.origin, days: u.days, pressure: u.pressure, seed: 1 + irandom(2147483000),
-				inches: min(u.inches, wsc_largest_size(u.mine))
+				days: u.days, pressure: u.pressure, seed: 1 + irandom(2147483000),
+				born: wsc_born(_picks), inches: WSC_SIZE_MIN + _picks[$ "inches"]
 			});
 			ui_go("game");
 			ui_after_move(false);

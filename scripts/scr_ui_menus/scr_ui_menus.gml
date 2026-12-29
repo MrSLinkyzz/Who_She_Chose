@@ -324,58 +324,53 @@ function ui_menu_ask(u) {
 // ----- Permanent upgrades -----
 function ui_menu_upgrades(u) {
 	ui_hit(0, 0, UI_W, UI_H, "menu_close");
-	ui_hit(163, 76, 1040, 616, "nothing");
-	u.over_button = !point_in_rectangle(u.mx, u.my, 163, 76, 1203, 692);
-	ui_card(163, 76, 1040, 616);
-	ui_text(203, 100, "Upgrades", u.big, COL_INK);
-	ui_text(203, 152, "Permanent, and shared by every new game.", u.body, COL_DIM);
-	ui_button(1135, 96, 48, 44, "", "x", "menu_close", "", "dark");
+	ui_hit(123, 36, 1120, 696, "nothing");
+	u.over_button = !point_in_rectangle(u.mx, u.my, 123, 36, 1243, 732);
+	ui_card(123, 36, 1120, 696);
+	ui_text(163, 56, "Upgrades", u.big, COL_INK);
+	ui_text(163, 106, "Permanent. Pick any level you have unlocked when you start a new game.", u.body, COL_DIM);
+	ui_button(1155, 56, 48, 44, "", "x", "menu_close", "", "dark");
 	// The purse
 	var _points = string(u.mine.points) + ((u.mine.points == 1) ? " Gene Point" : " Gene Points");
 	var _pw = ui_width(_points, u.bold) + 62;
-	ui_panel(1119 - _pw, 96, _pw, 44, COL_DEEP, 1, 16);
-	ui_icon("dna", 1119 - _pw + 26, 118, 22, COL_GOLD);
-	ui_label(1119 - _pw + 46, 118, _points, u.bold, COL_GOLD);
-	var _y = 196;
+	ui_panel(1139 - _pw, 56, _pw, 44, COL_DEEP, 1, 16);
+	ui_icon("dna", 1139 - _pw + 26, 78, 22, COL_GOLD);
+	ui_label(1139 - _pw + 46, 78, _points, u.bold, COL_GOLD);
 	for (var _i = 0; _i < array_length(global.wsc_upgrade_ids); _i++) {
-		ui_draw_upgrade(u, 203, _y, global.wsc_upgrade_ids[_i]);
-		_y += 262;
+		ui_draw_upgrade(u, 163, 146 + (_i * 106), global.wsc_upgrade_ids[_i]);
 	}
-	ui_panel(203, _y, 960, 150, COL_DEEP, 0.6, 18);
-	ui_icon("lock", 683, _y + 54, 32, COL_LINE);
-	ui_label(683, _y + 96, "More upgrades will come here later.", u.body, COL_DIM, fa_center);
-	ui_label(683, 654, (u.shop_note != "") ? u.shop_note : "There is no way to earn Gene Points yet.", u.body, (u.shop_note != "") ? COL_HOT : COL_DIM, fa_center, 960);
+	ui_label(683, 702, (u.shop_note != "") ? u.shop_note : "There is no way to earn Gene Points yet.", u.body, (u.shop_note != "") ? COL_HOT : COL_DIM, fa_center, 960);
 }
 /// @desc One upgrade: what it does, how far it has got, and the next level to buy.
 function ui_draw_upgrade(u, _x, _y, _name) {
 	var _up = global.wsc_upgrades[$ _name];
 	var _level = u.mine.owned[$ _name];
 	var _cost = wsc_upgrade_cost(u.mine, _name);
-	ui_panel(_x, _y, 960, 246, COL_DEEP, 1, 18);
-	ui_text(_x + 26, _y + 20, _up.name, u.head, COL_INK);
-	ui_text(_x + 26, _y + 60, _up.note, u.body, COL_DIM, 610);
-	// The next level
-	if (_cost < 0) { ui_label(_x + 934, _y + 50, "All unlocked", u.bold, COL_HOT, fa_right); }
-	else if (u.mine.points >= _cost) { ui_button(_x + 684, _y + 24, 250, 54, "Unlock " + _up.next[_level], "key", "buy", _name, "main"); }
-	else {
-		ui_panel(_x + 684, _y + 24, 250, 54, COL_LIFT, 0.5, 16);
-		ui_label(_x + 809, _y + 51, "Unlock " + _up.next[_level], u.bold, COL_DIM, fa_center, 230);
-	}
-	if (_cost >= 0) { ui_label(_x + 809, _y + 98, "Costs " + string(_cost) + " Gene Points", u.small, (u.mine.points >= _cost) ? COL_GOLD : COL_ROSE, fa_center); }
+	ui_panel(_x, _y, 1040, 98, COL_DEEP, 1, 18);
+	ui_label(_x + 24, _y + 26, _up.name, u.head, COL_INK, fa_left, 220);
+	ui_text(_x + 24, _y + 44, _up.note, u.small, COL_DIM, 214);
 	// Every level in a row
-	var _n = array_length(_up.steps);
-	var _w = (908 - ((_n - 1) * 10)) / _n;
-	for (var _i = 0; _i < _n; _i++) {
-		var _sx = _x + 26 + (_i * (_w + 10));
+	for (var _i = 0; _i < array_length(_up.steps); _i++) {
+		var _sx = _x + 252 + (_i * 97);
 		var _have = _i <= _level;
-		ui_panel(_sx, _y + 146, _w, 76, _have ? COL_HOT : COL_BG, 1, 14);
-		ui_label(_sx + (_w / 2), _y + 170, _up.steps[_i], u.bold, _have ? COL_DEEP : COL_INK, fa_center);
-		if (_have) { ui_label(_sx + (_w / 2), _y + 198, (_i == 0) ? "From the start" : "Unlocked", u.small, COL_PLUM, fa_center, _w - 12); }
+		ui_panel(_sx, _y + 14, 90, 70, _have ? COL_HOT : COL_BG, 1, 14);
+		ui_label(_sx + 45, _y + 36, _up.steps[_i], u.bold, _have ? COL_DEEP : COL_INK, fa_center);
+		if (_i == 0) { ui_label(_sx + 45, _y + 62, "Free", u.small, COL_PLUM, fa_center); }
+		else if (_have) { ui_icon("check", _sx + 45, _y + 62, 18, COL_PLUM); }
 		else {
-			ui_icon("dna", _sx + (_w / 2) - 14, _y + 198, 20, COL_GOLD);
-			ui_label(_sx + (_w / 2) + 10, _y + 198, string(_up.costs[_i - 1]), u.small, COL_DIM, fa_center);
+			ui_icon("dna", _sx + 32, _y + 62, 20, COL_GOLD);
+			ui_label(_sx + 55, _y + 62, string(_up.costs[_i - 1]), u.small, COL_DIM, fa_center);
 		}
 	}
+	// The next level
+	if (_cost < 0) { ui_label(_x + 931, _y + 49, "All unlocked", u.bold, COL_HOT, fa_center); return; }
+	var _can = u.mine.points >= _cost;
+	if (_can) { ui_button(_x + 848, _y + 12, 168, 46, "Unlock", "key", "buy", _name, "main"); }
+	else {
+		ui_panel(_x + 848, _y + 12, 168, 46, COL_LIFT, 0.5, 16);
+		ui_label(_x + 932, _y + 35, "Unlock", u.bold, COL_DIM, fa_center);
+	}
+	ui_label(_x + 932, _y + 76, "Costs " + string(_cost), u.small, _can ? COL_GOLD : COL_ROSE, fa_center);
 }
 
 // ----- Save and load -----

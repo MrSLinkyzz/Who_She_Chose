@@ -3,24 +3,40 @@
 //
 // To add an upgrade, add an entry to wsc_upgrades and its name to wsc_upgrade_ids.
 //   costs: the price of each level, in Gene Points
-//   steps: what each level is called, starting with what everybody has from the start
+//   steps: what each level is called, starting with the one everybody has from the start
+//   next: what each level is called in full, when it is for sale
+// Any unlocked level can be picked for a new game.
 // Nothing gives Gene Points yet. To give some, add to global.ui.mine.points and call
 // wsc_save_upgrades(global.ui.mine).
 
 #macro WSC_UPGRADE_FILE "who_she_chose_upgrades.json"
 #macro WSC_SIZE_MIN 3
 #macro WSC_SIZE_MAX 8
+#macro WSC_BORN_STEP 10
 
-global.wsc_upgrade_ids = ["inches"];
+global.wsc_upgrade_ids = ["body", "charm", "status", "care", "inches"];
 global.wsc_upgrades = {
+	body: wsc_trait_upgrade("Body", "Strength, and fertility"),
+	charm: wsc_trait_upgrade("Charm", "Wit and good company"),
+	status: wsc_trait_upgrade("Status", "Money and a future"),
+	care: wsc_trait_upgrade("Care", "Noticing, and acting on it"),
 	inches: {
 		name: "Penis size",
-		note: "Choose any size you have unlocked when you start a new game. After your first time together, a bigger size makes her want you more often.",
+		note: "She wants you more often after your first time",
 		costs: [10, 20, 30, 40, 50],
 		steps: ["3 in", "4 in", "5 in", "6 in", "7 in", "8 in"],
 		next: ["4 inches", "5 inches", "6 inches", "7 inches", "8 inches"]
 	}
 };
+/// @desc An upgrade that raises what a trait starts at.
+function wsc_trait_upgrade(_name, _note) {
+	var _out = { name: _name, note: _note, costs: [10, 20, 30, 40, 50], steps: ["+0"], next: [] };
+	for (var _i = 1; _i <= 5; _i++) {
+		array_push(_out.steps, "+" + string(_i * WSC_BORN_STEP));
+		array_push(_out.next, _name + " +" + string(_i * WSC_BORN_STEP));
+	}
+	return _out;
+}
 
 /// @desc What the player has: { v, points, owned }. Anything missing or broken counts as nothing.
 function wsc_load_upgrades() {
@@ -59,8 +75,24 @@ function wsc_buy_upgrade(_mine, _name) {
 	return false;
 }
 // ----- What the upgrades do -----
-/// @desc The largest size that can be picked for a new game, in inches.
-function wsc_largest_size(_mine) { return WSC_SIZE_MIN + _mine.owned.inches; }
+/// @desc The levels to use for a new game: what was picked, but never more than is unlocked.
+function wsc_allowed_picks(_mine, _picks) {
+	var _out = {};
+	for (var _i = 0; _i < array_length(global.wsc_upgrade_ids); _i++) {
+		var _k = global.wsc_upgrade_ids[_i];
+		_out[$ _k] = clamp(_picks[$ _k], 0, _mine.owned[$ _k]);
+	}
+	return _out;
+}
+/// @desc The traits you start with, for wsc_new_game.
+function wsc_born(_picks) {
+	var _out = {};
+	for (var _i = 0; _i < array_length(global.wsc_trait_ids); _i++) {
+		var _k = global.wsc_trait_ids[_i];
+		_out[$ _k] = _picks[$ _k] * WSC_BORN_STEP;
+	}
+	return _out;
+}
 /// @desc How much likelier she is to want you, 0 to 0.2. It only counts after the first time.
 function wsc_size_bonus(s) {
 	return (s.lastLove > 0) ? (s.inches - WSC_SIZE_MIN) * 0.04 : 0;

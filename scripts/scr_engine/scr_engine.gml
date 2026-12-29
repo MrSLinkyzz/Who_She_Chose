@@ -46,7 +46,8 @@ function wsc_no_child() {
 	return { by: "", day: 0, known: false, tested: false, men: [] };
 }
 
-/// @desc Starts a game. _o: { you, line, her, origin, days, pressure, seed, inches }. inches may be left out
+/// @desc Starts a game. _o: { you, line, her, days, pressure, seed, inches, born }.
+/// born holds the traits you start with, such as { body: 20 }. It and inches may be left out
 function wsc_new_game(_o) {
 	var s = {
 		v: 1, rng: _o.seed,
@@ -56,7 +57,7 @@ function wsc_new_game(_o) {
 		days: _o.days, pressure: _o.pressure,
 		day: 1, phase: 0, energy: 100, money: 300,
 		inches: clamp(_o[$ "inches"] ?? WSC_SIZE_MIN, WSC_SIZE_MIN, WSC_SIZE_MAX),
-		you: { body: 40, charm: 40, status: 38, care: 40 },
+		you: { body: 0, charm: 0, status: 0, care: 0 },
 		bond: 22, trust: 35, taste: 0, suspicion: 0,
 		her: { cycleKnown: false, encounters: [], preg: wsc_no_child(), weights: {}, wants: [], ov: 0 },
 		women: {}, rivals: {}, open: false, terms: "", yielded: "", gone: "", goneSince: 0,
@@ -66,9 +67,12 @@ function wsc_new_game(_o) {
 		last_id: "", last_text: "", news: [], log: [],
 		over: false, ending: { name: "", title: "", text: [], success: false, tally: {} }
 	};
-	var _origin = global.wsc_origins[$ _o.origin];
-	s.you[$ _origin.boost] += 18;
-	s.money += (_origin[$ "money"] ?? 0);
+	// You start from nothing, apart from what the upgrades give
+	var _born = _o[$ "born"] ?? {};
+	for (var _i = 0; _i < 4; _i++) {
+		var _trait = global.wsc_trait_ids[_i];
+		s.you[$ _trait] = wsc_clamp(_born[$ _trait] ?? 0);
+	}
 
 	// What she is drawn to is dealt fresh every game.
 	var _left = [];
