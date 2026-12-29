@@ -34,17 +34,69 @@ function ui_start() {
 		mx: 0, my: 0, press: "", click_kind: "", click_arg: "", over_button: false,
 		clip_top: 0, scroll: 0, scroll_max: 0, panel: 0, panel_max: 0, key_choice: 0,
 		field: "", names: { you: "Adam", line: "Vale", her: "Mara" },
-		origin: "keeper", days: 56, pressure: "standard"
+		origin: "keeper", days: 56, pressure: "standard",
+		settings: ui_load_settings(), dragging: false
 	};
 	global.ui.save = wsc_load();
+	audio_master_gain(global.ui.settings.volume);
+	if (global.ui.settings.fullscreen) { window_set_fullscreen(true); }
 	gpu_set_texfilter(true);
 	display_set_gui_size(UI_W, UI_H);
+}
+
+// ----- Settings, kept apart from the saved game -----
+#macro UI_SETTINGS_FILE "who_she_chose_settings.json"
+
+function ui_load_settings() {
+	var _out = { fullscreen: false, volume: 1 };
+	if (!file_exists(UI_SETTINGS_FILE)) { return _out; }
+	var _f = file_text_open_read(UI_SETTINGS_FILE);
+	if (_f < 0) { return _out; }
+	var _t = file_text_read_string(_f);
+	file_text_close(_f);
+	try {
+		var _data = json_parse(_t);
+		_out.fullscreen = bool(_data.fullscreen);
+		_out.volume = clamp(_data.volume, 0, 1);
+	} catch (_error) {
+		show_debug_message("Settings could not be read: " + string(_error));
+	}
+	return _out;
+}
+function ui_save_settings() {
+	var _f = file_text_open_write(UI_SETTINGS_FILE);
+	if (_f < 0) { return; }
+	file_text_write_string(_f, json_stringify(global.ui.settings));
+	file_text_close(_f);
+}
+function ui_set_fullscreen(_on) {
+	window_set_fullscreen(_on);
+	global.ui.settings.fullscreen = _on;
+	ui_save_settings();
+}
+/// @desc Sets the master volume, 0 to 1. Every sound in the game goes through it.
+function ui_set_volume(_volume) {
+	// Whole percents, so that the slider and the number always agree
+	global.ui.settings.volume = clamp(round(_volume * 100) / 100, 0, 1);
+	audio_master_gain(global.ui.settings.volume);
 }
 
 // ----- Input, once a step -----
 function ui_step() {
 	var u = global.ui;
-	if (keyboard_check_pressed(vk_f11)) { window_set_fullscreen(!window_get_fullscreen()); }
+	if (keyboard_check_pressed(vk_f11)) { ui_set_fullscreen(!u.settings.fullscreen); }
+	if (keyboard_check_pressed(vk_escape)) {
+		if (u.ask) { ui_clicked("ask_no", ""); }
+		else if (u.screen == "game" || u.screen == "ending") { ui_clicked("menu", ""); }
+		else if (u.screen != "title") { ui_clicked("title", ""); }
+		return;
+	}
+	if (u.screen == "settings") {
+		var _turn = 0;
+		if (keyboard_check_pressed(vk_right)) { _turn = 0.05; }
+		if (keyboard_check_pressed(vk_left)) { _turn = -0.05; }
+		if (_turn != 0) { ui_set_volume(u.settings.volume + _turn); ui_save_settings(); }
+	}
 
 	if (u.screen == "setup" && u.field != "") {
 		// Typing a name
@@ -99,7 +151,10 @@ function ui_clicked(_kind, _arg) {
 		case "origin": u.origin = _arg; break;
 		case "days": u.days = _arg; break;
 		case "pressure": u.pressure = _arg; break;
-		case "title": u.screen = "title"; u.field = ""; break;
+		case "title": u.screen = "title"; u.field = ""; u.dragging = false; break;
+		case "settings": u.screen = "settings"; break;
+		case "fullscreen": ui_set_fullscreen(!u.settings.fullscreen); break;
+		case "quit": game_end(); break;
 		case "begin":
 			u.field = "";
 			u.s = wsc_new_game({
@@ -259,6 +314,7 @@ function ui_draw() {
 	switch (u.screen) {
 		case "title": ui_draw_title(); break;
 		case "setup": ui_draw_setup(); break;
+		case "settings": ui_draw_settings(); break;
 		case "game": ui_draw_game(); break;
 		case "ending": ui_draw_ending(); break;
 	}
@@ -280,10 +336,9 @@ function ui_draw_ask() {
 }
 
 /// @desc The family pedigree: squares are men, circles are women, and it narrows to you.
-function ui_draw_tree() {
+function ui_draw_tree(_mid) {
 	var _counts = [8, 6, 4, 2];
 	var _child = [[0, 1, 4, 5], [0, 1, 3], [0, 1]];
-	var _mid = UI_W / 2;
 	for (var _k = 0; _k < 4; _k++) {
 		var _n = _counts[_k];
 		var _y = 46 + (_k * 74);
@@ -314,19 +369,76 @@ function ui_draw_tree() {
 }
 function ui_draw_title() {
 	var u = global.ui;
-	ui_box(0, 0, UI_W, 462, COL_DEEP);
-	if (ui_art((UI_W - 820) / 2, 0, "title", 820, 462) == 0) { ui_draw_tree(); }
-	ui_text(70, 500, "Who She Chose", u.big, COL_INK);
-	ui_text(72, 572, "A game about natural selection", u.small, COL_DIM);
+	var _split = 436;
+	ui_box(_split, 0, UI_W - _split, UI_H, COL_DEEP);
+	if (ui_art(_split + 40, 30, "title", UI_W - _split - 80, 470) == 0) { ui_draw_tree((_split + UI_W) / 2); }
+
+	ui_text(56, 150, "Who She Chose", u.big, COL_INK);
+	ui_text(58, 206, "A game about natural selection", u.small, COL_DIM);
+	var _y = 270;
 	if (is_struct(u.save)) {
-		var _w = ui_button(72, 622, u.save.over ? "See your ending" : "Continue, day " + string(u.save.day), "continue", "", true);
-		ui_button(84 + _w, 622, "New game", "new", "", false);
+		_y += ui_menu_item(_y, u.save.over ? "See your ending" : "Continue, day " + string(u.save.day), "continue", true);
+		_y += ui_menu_item(_y, "New game", "new", false);
 	} else {
-		ui_button(72, 622, "I am 18 or older. Begin", "new", "", true);
+		_y += ui_menu_item(_y, "I am 18 or older. New game", "new", true);
 	}
-	var _y = 506;
-	_y += ui_text(730, _y, "You are the last of your family. The woman you live with wants a child this summer, and four other men have noticed her. Compete, spy, bargain, look elsewhere, or open the door and watch. You may also do nothing, and let it end with you.", u.body, COL_INK, 560) + 14;
-	ui_text(730, _y, "For adults only. Contains infidelity, voyeurism, cuckolding and pregnancy. Everyone in it is an adult and makes their own choices. Nothing is shown graphically.", u.small, COL_DIM, 560);
+	_y += ui_menu_item(_y, "Settings", "settings", false);
+	ui_menu_item(_y, "Quit", "quit", false);
+
+	var _tx = _split + 150;
+	_y = 540;
+	_y += ui_text(_tx, _y, "You are the last of your family. The woman you live with wants a child this summer, and four other men have noticed her. Compete, spy, bargain, look elsewhere, or open the door and watch. You may also do nothing, and let it end with you.", u.body, COL_INK, 630) + 14;
+	ui_text(_tx, _y, "For adults only. Contains infidelity, voyeurism, cuckolding and pregnancy. Everyone in it is an adult and makes their own choices. Nothing is shown graphically.", u.small, COL_DIM, 630);
+}
+/// @desc One line of the main menu. Returns the space it used.
+function ui_menu_item(_y, _label, _kind, _main) {
+	var u = global.ui;
+	var _over = ui_hit(56, _y, 324, 52, _kind, "");
+	if (_main) { ui_box(56, _y, 324, 52, _over ? COL_INK : COL_HOT, 8); }
+	else { ui_box(56, _y, 324, 52, _over ? COL_OVER : COL_LIFT, 8); }
+	ui_text(76, _y + 15, _label, u.bold, _main ? COL_DEEP : COL_INK);
+	return 62;
+}
+
+// ----- Settings -----
+function ui_draw_settings() {
+	var u = global.ui;
+	var _x = 383;
+	var _w = 600;
+	ui_text(_x, 150, "Settings", u.big, COL_INK);
+
+	// Full screen
+	var _on = u.settings.fullscreen;
+	var _over = ui_hit(_x, 240, _w, 76, "fullscreen", "");
+	ui_box(_x, 240, _w, 76, _over ? COL_LIFT : COL_DEEP, 8);
+	ui_text(_x + 22, 254, "Full screen", u.bold, COL_INK);
+	ui_text(_x + 22, 281, "F11 does the same at any time", u.small, COL_DIM);
+	ui_text(_x + _w - 98, 267, _on ? "On" : "Off", u.body, COL_INK, 200, fa_right);
+	ui_box(_x + _w - 82, 263, 60, 30, _on ? COL_HOT : COL_LINE, 30);
+	draw_set_colour(_on ? COL_DEEP : COL_INK);
+	draw_circle(_x + _w - (_on ? 37 : 67), 278, 11, false);
+
+	// Master volume
+	ui_box(_x, 328, _w, 110, COL_DEEP, 8);
+	ui_text(_x + 22, 344, "Master volume", u.bold, COL_INK);
+	ui_text(_x + _w - 22, 344, string(round(u.settings.volume * 100)) + "%", u.body, COL_INK, 200, fa_right);
+	var _tx = _x + 34;
+	var _tw = _w - 68;
+	var _near = ui_over(_tx - 14, 380, _tw + 28, 44);
+	if (_near) { u.over_button = true; }
+	if (_near && mouse_check_button_pressed(mb_left)) { u.dragging = true; }
+	if (u.dragging) {
+		u.over_button = true;
+		ui_set_volume((u.mx - _tx) / _tw);
+		if (!mouse_check_button(mb_left)) { u.dragging = false; ui_save_settings(); }
+	}
+	var _knob = _tw * u.settings.volume;
+	ui_box(_tx, 399, _tw, 6, COL_LINE, 6);
+	if (_knob >= 1) { ui_box(_tx, 399, _knob, 6, COL_HOT, 6); }
+	draw_set_colour((_near || u.dragging) ? COL_INK : COL_HOT);
+	draw_circle(_tx + _knob, 402, 12, false);
+
+	ui_button(_x, 466, "Back", "title", "", true);
 }
 
 // ----- New game -----

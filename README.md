@@ -6,7 +6,7 @@ A text-first management game about natural selection, made in GameMaker. You are
 
 Open `Who_She_Chose.yyp` in GameMaker and press Run (F5).
 
-Mouse to click and scroll, number keys to answer a scene, Page Up and Page Down to scroll, F11 for full screen. The game saves itself after every move.
+Mouse to click and scroll, number keys to answer a scene, Page Up and Page Down to scroll, F11 for full screen, Escape to go back to the main menu. The game saves itself after every move. Full screen and master volume are in Settings on the main menu.
 
 ## How it works
 
