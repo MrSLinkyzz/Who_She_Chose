@@ -13,7 +13,7 @@ Brandon asked for this look on 29 December 2026. Everything added to the game sh
 - **Faces:** short and soft, and large in the frame. Mara and Tess have slimmer faces that taper to a small chin. `slim` in `portraits.mjs` sets this.
 - **Proportions:** the eyes sit about halfway down the head, counting the hair. The hair stays fairly low on the crown, and the fringe stops above the eyes. `HAIR` and `UPS` in `portraits.mjs` set this for everyone.
 - **Lines:** very thin, dark brown and even. Never thick, never wobbly.
-- **Shading:** flat colour and one warm shadow with a hard edge. The sun is low on the left, so the shadow falls under the fringe and across the right side of the face, hair and clothes, eyes included. No pale outline round the hair, and barely any blush.
+- **Shading:** flat colour and one warm shadow with a hard edge. The sun is low on the left, so the shadow falls under the fringe and across the right side of the face, hair and clothes, eyes included. No pale outline round the hair, and barely any blush, except on Mara.
 - **Eyes:** medium sized and simple. A flat, slightly muted iris that is darker at the top, a small pupil and one small light. The women get one small outer lash.
 - **Nose and mouth:** a tiny tick for the nose and a thin curved line for a calm smile.
 - **Hair:** large locks in two flat tones, a few thin lines, and three to five short warm streaks where the sun catches it. No shiny bands.
@@ -22,7 +22,7 @@ Brandon asked for this look on 29 December 2026. Everything added to the game sh
 
 | Person | Name in code | Looks | Colour |
 | --- | --- | --- | --- |
-| Mara | `her` | Brown bob just below the chin, parted on the left of the picture, with a long fringe swept to the right and choppy ends. Brown eyes, teal top with a pale collar | Pink |
+| Mara | `her` | Warm chestnut hair to the shoulders, curling in at the ends, with a fringe swept to the left of the picture and one ear showing. Soft, slightly narrowed brown eyes, rosy cheeks, a wide smile, head tilted a little, black top | Pink |
 | Dorian | `dorian` | Very short black hair, full beard, dark vest with orange trim | Orange |
 | Victor | `victor` | Late thirties, dark swept hair, grey temples, blue eyes, suit | Slate blue |
 | Eli | `eli` | Long dark hair, violet eyes, small gold earring, purple shirt | Purple |
