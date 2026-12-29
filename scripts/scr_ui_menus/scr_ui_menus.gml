@@ -43,13 +43,13 @@ function ui_menu_her(u, s, _y) {
 	ui_panel(133, _y, 340, 556, COL_DEEP, 1, 18);
 	ui_face("her", 303, _y + 92, 160);
 	ui_label(303, _y + 194, s.her_name + ", " + string(global.wsc_her_age), u.head, COL_INK, fa_center, 310);
-	var _line = "With you, three years";
+	var _line = wsc_at(["A friend, so far", "Dating you", "Married to you"], s.stage);
 	if (s.gone == "alone") { _line = "Staying at her sister's"; }
-	else if (s.gone != "") { _line = "Living with " + global.wsc_rivals[$ s.gone].name; }
+	else if (s.gone != "") { _line = ((s.stage == 0) ? "Seeing " : "Living with ") + global.wsc_rivals[$ s.gone].name; }
 	else if (s.open) { _line = "With you, and not only with you"; }
 	ui_label(303, _y + 224, _line, u.small, COL_DIM, fa_center);
 	var _sy = _y + 252;
-	_sy += ui_stat(157, _sy, 292, "heart", "Closeness", s.bond, COL_ROSE);
+	_sy += ui_stat(157, _sy, 292, "heart", (s.stage == 0) ? "Interest in you" : "Closeness", s.bond, COL_ROSE);
 	_sy += ui_stat(157, _sy, 292, "hand-heart", "Trust", s.trust, COL_ROSE);
 	_sy += ui_stat(157, _sy, 292, "eye", "Wary of you", s.suspicion, COL_GOLD);
 	ui_text(157, _sy + 8, "Drawn to", u.bold, COL_INK);
@@ -80,6 +80,9 @@ function ui_menu_her(u, s, _y) {
 	if (s.her.preg.known) {
 		ui_icon("baby", 545, _y + 304, 52, COL_HOT);
 		ui_label(590, _y + 304, "She is pregnant.", u.body, COL_INK);
+	} else if (s.stage == 0) {
+		ui_icon("lock", 545, _y + 304, 48, COL_LINE);
+		ui_text(590, _y + 280, "That is her business. She may tell you one day, if you are together.", u.body, COL_DIM, 600);
 	} else if (!s.her.cycleKnown) {
 		ui_icon("calendar", 545, _y + 304, 52, COL_LINE);
 		ui_text(590, _y + 280, "You do not know the days yet. Talk with her more, or ask at the clinic in the market.", u.body, COL_DIM, 600);
@@ -97,17 +100,33 @@ function ui_menu_her(u, s, _y) {
 		ui_label(513, _y + 368, _next, u.small, COL_INK);
 	}
 
-	// The two of you
+	// The two of you, and what comes next
 	ui_panel(489, _y + 418, 744, 138, COL_DEEP, 1, 18);
 	ui_text(513, _y + 434, s.open ? "The arrangement" : "The two of you", u.head, COL_INK);
-	var _terms = "She has promised you nothing. She stopped the pill, she wants a baby this summer, and she is not going to wait for you to make up your mind.";
+	var _terms = "You are married, and she lives with you now.";
+	if (s.stage == 2) { _terms += s.trying ? " You are trying for a child." : " When it feels right, talk about children."; }
+	if (s.gone == "" && !s.open && s.stage < 2) {
+		// What it takes to get to the next stage
+		var _dating = s.stage == 1;
+		var _at = _dating ? WSC_WED_AT : WSC_ASK_AT;
+		var _ready = s.bond >= _at && (!_dating || s.money >= wsc_wedding_cost(s));
+		ui_text(513, _y + 468, _ready ? (_dating ? "You can ask her to marry you, at her flat." : "You can ask her out, at her flat.") : (_dating ? "To marry her you need closeness and savings." : "Raise her interest, then ask her out at her flat."), u.body, COL_INK, 696);
+		ui_label(513, _y + 516, (_dating ? "Closeness " : "Interest ") + string(floor(s.bond)) + " of " + string(_at), u.small, COL_DIM);
+		ui_meter(513, _y + 530, 330, 12, s.bond * 100 / _at, COL_ROSE);
+		if (_dating) {
+			ui_label(879, _y + 516, "Savings $" + string(s.money) + " of $" + string(wsc_wedding_cost(s)), u.small, COL_DIM);
+			ui_meter(879, _y + 530, 330, 12, s.money * 100 / wsc_wedding_cost(s), COL_GOLD);
+		}
+		return;
+	}
 	if (s.open) {
 		_terms = "She may see other men, and there are no rules.";
 		if (s.terms == "careful") { _terms = "She may see other men, and she is careful with them."; }
 		if (s.terms == "window") { _terms = "She may see other men, but her fertile days are yours."; }
 		if (s.yielded != "") { _terms += " You have told her that you want it to be " + global.wsc_rivals[$ s.yielded].name + "'s."; }
 	}
-	if (s.gone != "") { _terms = "She has left. If you still want to mend it, go and see her in town."; }
+	if (s.gone != "" && s.stage == 0) { _terms = "She is with somebody else now. You are still her friend, and you can still go and see her in town."; }
+	else if (s.gone != "") { _terms = "She has left. If you still want to mend it, go and see her in town."; }
 	ui_text(513, _y + 472, _terms, u.body, COL_INK, 696);
 }
 

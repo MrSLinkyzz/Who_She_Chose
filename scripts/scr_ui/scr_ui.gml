@@ -33,7 +33,7 @@ function ui_start() {
 		floats: [], float_time: 0,
 		// new game form
 		field: "", names: { you: "Adam", line: "Vale", her: "Mara" },
-		origin: "keeper", days: 56, pressure: "standard",
+		origin: "keeper", days: 112, pressure: "standard",
 		journal: [], journal_page: 0,
 		settings: ui_load_settings(), dragging: false
 	};
@@ -282,11 +282,16 @@ function ui_play(_how, _arg) {
 	var s = u.s;
 	var _before = ui_snapshot(s);
 	var _when = (s.day * 3) + s.phase;
+	var _stage = s.stage;
 	if (_how == "act") { wsc_act(s, _arg); }
 	if (_how == "choice") { wsc_choose(s, _arg); }
 	if (_how == "skip") { wsc_skip_day(s); }
 	ui_float_changes(u, _before, ui_snapshot(s));
 	ui_after_move((s.day * 3) + s.phase != _when);
+	if (s.stage > _stage && !s.over) {
+		u.banner = 150;
+		u.banner_text = (s.stage == 2) ? "Married to " + s.her_name : "Dating " + s.her_name;
+	}
 }
 function ui_after_move(_time_passed) {
 	var u = global.ui;
@@ -358,7 +363,7 @@ function ui_snapshot(s) {
 	return [s.bond, s.trust, s.taste, s.you.body, s.you.charm, s.you.status, s.you.care, s.money];
 }
 function ui_float_changes(u, _before, _after) {
-	var _names = ["Closeness", "Trust", "Watching", "Body", "Charm", "Status", "Care", "Money"];
+	var _names = [(u.s.stage == 0) ? "Interest" : "Closeness", "Trust", "Watching", "Body", "Charm", "Status", "Care", "Money"];
 	var _icons = ["heart", "hand-heart", "eye", "dumbbell", "sparkles", "crown", "hand-heart", "coins"];
 	u.floats = [];
 	for (var _i = 0; _i < array_length(_names); _i++) {

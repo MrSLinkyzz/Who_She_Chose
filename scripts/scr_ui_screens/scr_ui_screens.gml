@@ -4,6 +4,7 @@
 global.ui_map = {
 	office: { left: 96, top: 146, wide: 112, tall: 238, px: 152, py: 128 },
 	work: { left: 364, top: 268, wide: 184, tall: 120, px: 446, py: 254 },
+	hers: { left: 218, top: 230, wide: 82, tall: 156, px: 266, py: 212 },
 	home: { left: 672, top: 222, wide: 160, tall: 166, px: 749, py: 200 },
 	nextdoor: { left: 844, top: 260, wide: 142, tall: 128, px: 918, py: 240 },
 	out: { left: 1204, top: 188, wide: 72, tall: 204, px: 1240, py: 168 },
@@ -12,13 +13,13 @@ global.ui_map = {
 	cafe: { left: 764, top: 408, wide: 150, tall: 150, px: 839, py: 420 },
 	bar: { left: 990, top: 392, wide: 176, tall: 166, px: 1080, py: 420 }
 };
-global.ui_map_ids = ["office", "work", "home", "nextdoor", "out", "gym", "market", "cafe", "bar"];
+global.ui_map_ids = ["office", "hers", "work", "home", "nextdoor", "out", "gym", "market", "cafe", "bar"];
 global.ui_map_icons = {
-	office: "briefcase", work: "hammer", home: "house", nextdoor: "door-open", out: "footprints",
+	office: "briefcase", work: "hammer", home: "house", hers: "key", nextdoor: "door-open", out: "footprints",
 	gym: "dumbbell", market: "shopping-basket", cafe: "coffee", bar: "beer"
 };
 global.ui_action_icons = {
-	love: "heart", talk: "message-circle", cook: "utensils", date: "wine", rest: "bed", phone: "smartphone",
+	love: "heart", askout: "heart", propose: "gem", children: "baby", join: "users", talk: "message-circle", cook: "utensils", date: "wine", rest: "bed", phone: "smartphone",
 	confront: "messages-square", invite: "mail", watch: "eye", waitup: "moon", yield: "hand-heart", close: "lock",
 	shift: "hammer", push: "trending-up", lift: "dumbbell", spar: "swords", mingle: "sparkles", noor: "beer",
 	tour: "music", ines: "coffee", gossip: "venetian-mask", jonah: "user", gift: "gift", suit: "shirt",
@@ -27,7 +28,7 @@ global.ui_action_icons = {
 };
 // Scenes that are about somebody other than her
 global.ui_scene_faces = {
-	offer_tess: "tess", offer_noor: "noor", offer_ines: "ines", gala: "victor", song: "eli", sofa: "jonah",
+	nudge: "ines", quiz: "eli", offer_tess: "tess", offer_noor: "noor", offer_ines: "ines", gala: "victor", song: "eli", sofa: "jonah",
 	spotter: "dorian", offerjob: "victor", darts: "noor", shelf: "tess", ines_warn: "ines",
 	dream: "you", ring: "you", caught: "her", result: "you"
 };
@@ -76,7 +77,7 @@ function ui_draw_title(u) {
 function ui_draw_setup(u) {
 	ui_dim(0.55);
 	ui_card(123, 36, 1120, 690);
-	ui_text(163, 56, "Before the summer", u.big, COL_INK);
+	ui_text(163, 56, "A new game", u.big, COL_INK);
 	ui_text(1203, 72, "You are the last of your family.", u.body, COL_DIM, 700, fa_right);
 	var _fields = ["you", "line", "her"];
 	var _labels = ["Your name", "Your family name", "Her name"];
@@ -97,7 +98,7 @@ function ui_draw_setup(u) {
 		var _k = global.wsc_origin_ids[_i];
 		ui_option(163 + (_i * 264), 244, 248, 146, global.wsc_origins[$ _k], u.origin == _k, "origin", _k, _icons[_i]);
 	}
-	ui_text(163, 408, "How long the summer is", u.head, COL_INK);
+	ui_text(163, 408, "How long the game lasts", u.head, COL_INK);
 	for (var _i = 0; _i < 3; _i++) {
 		var _l = global.wsc_lengths[_i];
 		ui_option(163 + (_i * 352), 444, 336, 70, _l, u.days == _l.days, "days", _l.days);
@@ -155,6 +156,7 @@ function ui_draw_map(u, s, _list) {
 	for (var _i = 0; _i < array_length(global.ui_map_ids); _i++) {
 		var _k = global.ui_map_ids[_i];
 		var _m = global.ui_map[$ _k];
+		if (_k == "hers" && s.stage == 2) { continue; }
 		var _n = ui_count_at(_list, _k);
 		var _picked = u.sheet == _k;
 		var _name = global.wsc_places[$ _k];
@@ -172,13 +174,13 @@ function ui_draw_map(u, s, _list) {
 		ui_icon(global.ui_map_icons[$ _k], _m.px - (_w / 2) + 23, _y, 20, _ink, (_n > 0) ? 1 : 0.6);
 		ui_label(_m.px - (_w / 2) + 40, _y, _name, u.bold, _ink, fa_left, 400, (_n > 0) ? 1 : 0.6);
 		// The best thing to do tonight gets a mark
-		if (_k == "home" && !_picked && ui_can_love(s, _list)) { ui_disc(_m.px + (_w / 2) - 4, _y - 16, 7, COL_ROSE); }
+		if (_k == wsc_nest(s) && !_picked && ui_can_love(s, _list)) { ui_disc(_m.px + (_w / 2) - 4, _y - 16, 7, COL_ROSE); }
 	}
 	// The people you would expect to find there
 	var _side = ui_company(s);
-	var _spots = { office: 188, gym: 172, bar: 1016, cafe: 780, nextdoor: 866, home: 800 };
-	var _floor = { office: 366, gym: 536, bar: 536, cafe: 536, nextdoor: 370, home: 366 };
-	var _used = { office: 0, gym: 0, bar: 0, cafe: 0, nextdoor: 0, home: 0 };
+	var _spots = { office: 188, gym: 172, bar: 1016, cafe: 780, nextdoor: 866, home: 800, hers: 290 };
+	var _floor = { office: 366, gym: 536, bar: 536, cafe: 536, nextdoor: 370, home: 366, hers: 366 };
+	var _used = { office: 0, gym: 0, bar: 0, cafe: 0, nextdoor: 0, home: 0, hers: 0 };
 	for (var _i = 0; _i < array_length(_side); _i++) {
 		var _p = _side[_i];
 		var _fx = _spots[$ _p.place] + (_used[$ _p.place] * 44);
@@ -198,7 +200,7 @@ function ui_draw_map(u, s, _list) {
 	}
 }
 function ui_can_love(s, _list) {
-	for (var _i = 0; _i < array_length(_list); _i++) { if (_list[_i].name == "love" && _list[_i].why == "") { return true; } }
+	for (var _i = 0; _i < array_length(_list); _i++) { if (array_contains(["love", "askout", "propose"], _list[_i].name) && _list[_i].why == "") { return true; } }
 	return false;
 }
 /// @desc Who else is about, as far as you know: [{ name, place, menu }]
@@ -208,8 +210,8 @@ function ui_company(s) {
 	for (var _i = 0; _i < 4; _i++) {
 		var _k = global.wsc_rival_ids[_i];
 		if (!wsc_available(s, _k)) { continue; }
-		var _here = _now.r == _k && _now.place == "home";
-		array_push(_out, { name: _k, place: _here ? "home" : global.wsc_rivals[$ _k].place, menu: "rivals" });
+		var _here = _now.r == _k && _now.place == wsc_nest(s);
+		array_push(_out, { name: _k, place: _here ? _now.place : global.wsc_rivals[$ _k].place, menu: "rivals" });
 	}
 	for (var _i = 0; _i < 3; _i++) {
 		var _k = global.wsc_side_ids[_i];
@@ -221,17 +223,17 @@ function ui_company(s) {
 function ui_her_place(s) {
 	if (s.gone != "") { return ""; }
 	var _p = s.plan[s.phase];
-	if (_p.place == "home") { return "home"; }
+	if (_p.place == wsc_nest(s)) { return _p.place; }
 	if (_p.secret && !s.open) { return (_p.said == "Working late") ? "office" : "out"; }
 	if (_p.secret) { return (global.wsc_rivals[$ _p.r].place == "office") ? "out" : global.wsc_rivals[$ _p.r].place; }
 	return struct_exists(global.ui_map, _p.place) ? _p.place : "out";
 }
 function ui_where_is_she(s) {
 	if (s.gone == "alone") { return "At her sister's"; }
-	if (s.gone != "") { return "Living with " + global.wsc_rivals[$ s.gone].name; }
+	if (s.gone != "") { return ((s.stage == 0) ? "Seeing " : "Living with ") + global.wsc_rivals[$ s.gone].name; }
 	var _p = s.plan[s.phase];
-	if (wsc_her_home(s)) { return "At home"; }
-	if (_p.place == "home") { return "At home, with " + global.wsc_rivals[$ _p.r].name; }
+	if (wsc_her_home(s)) { return (s.stage == 2) ? "At home" : "At her flat"; }
+	if (_p.place == wsc_nest(s)) { return ((s.stage == 2) ? "At home, with " : "At her flat, with ") + global.wsc_rivals[$ _p.r].name; }
 	if (_p.secret && !s.open) { return "\"" + _p.said + "\""; }
 	if (_p.secret) { return "With " + global.wsc_rivals[$ _p.r].name; }
 	return "At " + string_replace(_p.said, "The ", "the ");
@@ -266,7 +268,7 @@ function ui_draw_hud(u, s) {
 	ui_panel(992, 12, 296, 54, COL_DEEP, 0.92, 16);
 	ui_icon("coins", 1016, 39, 24, COL_GOLD);
 	_w = ui_label(1038, 39, "$" + string(s.money), u.bold, COL_INK);
-	ui_label(1274, 40, "rent $" + string(WSC_RENT) + " Sunday", u.small, (s.money < WSC_RENT) ? COL_ROSE : COL_DIM, fa_right);
+	ui_label(1274, 40, "rent $" + string(wsc_rent(s)) + " Sunday", u.small, (s.money < wsc_rent(s)) ? COL_ROSE : COL_DIM, fa_right);
 	ui_button(1300, 12, 52, 48, "", "pause", "menu", "pause");
 }
 /// @desc What just happened, one page at a time.
@@ -330,7 +332,7 @@ function ui_draw_sheet(u, s, _list) {
 function ui_draw_action(_x, _y, _w, _a) {
 	var u = global.ui;
 	var _can = _a.why == "";
-	var _main = _can && _a.name == "love";
+	var _main = _can && array_contains(["love", "askout", "propose"], _a.name);
 	var _state = _can ? ui_hit(_x, _y, _w, 60, "act", _a.name) : 0;
 	var _drop = (_state == 2) ? 3 : 0;
 	var _face = _main ? ((_state > 0) ? COL_INK : COL_HOT) : ((_state > 0) ? COL_OVER : COL_LIFT);
@@ -357,7 +359,7 @@ function ui_draw_action(_x, _y, _w, _a) {
 /// @desc "Tuesday evening", for a moment, when time passes.
 function ui_draw_banner(u) {
 	if (u.banner <= 0 || is_struct(u.scene)) { return; }
-	var _a = min(1, u.banner / 20, (80 - u.banner) / 12);
+	var _a = min(1, u.banner / 20, (max(80, u.banner + 12) - u.banner) / 12);
 	var _w = ui_width(u.banner_text, u.big) + 90;
 	ui_panel((UI_W - _w) / 2, 292, _w, 78, COL_DEEP, 0.92 * _a, 39);
 	ui_label(UI_W / 2, 331, u.banner_text, u.big, COL_INK, fa_center, 2000, _a);
@@ -445,7 +447,7 @@ function ui_draw_ending(u) {
 	for (var _i = 0; _i < array_length(_e.text); _i++) { _y += ui_text(123, _y, _e.text[_i], _font, COL_INK, 580) + 14; }
 	// Who is left in the house, if there is room to show them
 	if (_art == -1 && _y < 470) {
-		var _who = (s.gone == "") ? ["you", "her"] : ["you"];
+		var _who = (s.gone == "" && s.stage > 0) ? ["you", "her"] : ["you"];
 		for (var _i = 0; _i < array_length(_who); _i++) { ui_face(_who[_i], 193 + (_i * 112), 552, 136); }
 	}
 

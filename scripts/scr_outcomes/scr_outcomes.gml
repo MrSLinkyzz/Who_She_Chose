@@ -9,7 +9,7 @@ function wsc_fx_watch(s, r) {
 	wsc_fx(s, { taste: hot });
 	if (k == "sex" || k == "kiss") { s.boost = 2; }
 	if (k == "talk") { return "You stay for all of it, and there is not much of it. Two people talk, and one of them goes home. You catch yourself being very slightly disappointed."; }
-	if (k == "flirt") { return (s.taste < 25 ? "You watch her be charming for somebody else. You had forgotten what it looks like from the outside." : "Nothing has happened, and you can see exactly how it is going to. You would not have missed it."); }
+	if (k == "flirt") { return (s.taste < 25 ? "You watch her be charming for somebody else. It looks different from the outside." : "Nothing has happened, and you can see exactly how it is going to. You would not have missed it."); }
 	return (s.taste < 25 ? "You mean to look away, and then it is much later and your hands are cold. You are ashamed, and wide awake. You walk home fast." : (s.taste < 60 ? "You stay until there is nothing more to see. It hurts in the same place it always hurts, and you have stopped pretending that hurting is all it does." : "You know the good spot by now, and the way her shoulders go when she stops thinking. You could draw it. You walk home lit up like a wire."));
 }
 
@@ -26,6 +26,10 @@ function wsc_fx_break_up(s, r) {
 	});
 	wsc_deter(s, r, (k == "talk" ? 2 : 6));
 	wsc_add_heat(s, r, (k == "talk" ? 2 : -9));
+	if (s.stage == 0 && k != "talk") {
+		wsc_fx(s, { bond: -5 });
+		return "You say her name. It is a small sound and it stops everything. " + global.wsc_rivals[$ r].name + " steps back with his hands open. \"What are you doing here?\" says {her}. You do not have an answer that helps. She goes home on her own, and you have spoiled it for everybody.";
+	}
 	if (k == "talk") { return "You arrive like a policeman at a conversation about parking. " + global.wsc_rivals[$ r].name + " offers you a chair. {her} looks at you as if you had a fever."; }
 	return "You say her name. It is a small sound and it stops everything. " + global.wsc_rivals[$ r].name + " steps back with his hands open. {her} comes home with you, a metre apart, and neither of you says a word until the door is shut. Then you say all of them.";
 }
@@ -37,11 +41,11 @@ function wsc_fx_demand(s, r) {
 		wsc_add_heat(s, r, -34);
 		wsc_fx(s, { bond: -3 });
 		wsc_deter(s, r, 12);
-		return "She is silent for so long that you hear the fridge switch off. \"All right,\" she says. \"It's done. But don't ask me to say that it was nothing.\" She rings him from the garden. It takes four minutes.";
+		return "She is silent for so long that you hear the fridge switch off. \"All right,\" she says. \"It's done. But don't ask me to say that it was nothing.\" She rings him from the other room. It takes four minutes.";
 	}
 	wsc_fx(s, { bond: -11, trust: -6 });
 	wsc_add_heat(s, r, 6);
-	return "\"You don't get to notice me now,\" {her} says, \"just because somebody else did.\" She sleeps on the sofa. You both know that you have just made it easier for her.";
+	return "\"You don't get to notice me now,\" {her} says, \"just because somebody else did.\" " + ((s.stage == 2) ? "She sleeps on the sofa." : "She holds the front door open until you go through it.") + " You both know that you have just made it easier for her.";
 }
 
 function wsc_fx_forgive(s, r) {
@@ -88,11 +92,40 @@ function wsc_fx_tell_result(s) {
 
 function wsc_fx_leave(s) {
 	var r = wsc_top_rival(s);
-	s.gone = (s.rivals[$ r].heat >= 50 ? r : "alone");
+	s.gone = ((s.rivals[$ r].heat >= 50 || s.stage == 0) ? r : "alone");
 	s.goneSince = s.day;
 	s.open = false;
 	s.terms = "";
 	s.yielded = "";
 	wsc_learn(s, r);
 	wsc_make_plan(s);
+}
+
+// ----- Asking her out, and marrying her -----
+/// @desc The chance that she says yes to being more than friends.
+function wsc_ask_odds(s) {
+	var _top = s.rivals[$ wsc_top_rival(s)].heat;
+	return wsc_clamp(0.55 + ((s.bond - WSC_ASK_AT) / 40) + ((wsc_your_pull(s) - 44) / 90) - (_top / 400), 0.15, 0.96);
+}
+function wsc_fx_ask_out(s) {
+	s.lastTouch = s.day;
+	if (wsc_rnd(s) < wsc_ask_odds(s)) {
+		s.stage = 1;
+		wsc_add_heat_all(s, -10);
+		wsc_fx(s, { bond: 8, trust: 6 });
+		return wsc_pick(s, [
+			"\"Finally,\" says {her}. She has her coat on before you have finished the sentence. You get as far as the harbour wall, and she kisses you there, with the ferry going out behind her.",
+			"You had a speech. You get two words into it. \"Yes,\" says {her}. \"I was starting to think I'd have to do it myself.\" Then she kisses you, and you forget the rest of the speech for good."
+		]) + " You are together.";
+	}
+	wsc_fx(s, { bond: -4, trust: 3 });
+	return "{her} takes your hand, and you know from how kindly she does it. \"Not yet,\" she says. \"I'm not saying no. I'm saying I'm not sure.\" She does not let go straight away.";
+}
+/// @desc The wedding. She moves in with you.
+function wsc_fx_marry(s) {
+	s.stage = 2;
+	s.lastTouch = s.day;
+	wsc_add_heat_all(s, -18);
+	wsc_come_home(s);
+	if (!s.trying && s.her.preg.by == "") { wsc_push(s, "children"); }
 }

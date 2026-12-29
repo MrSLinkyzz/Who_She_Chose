@@ -39,9 +39,9 @@ global.wsc_pressure = {
 	ruthless: { name: "Ruthless", note: "They want this as much as you do.", k: 1.7 }
 };
 global.wsc_lengths = [
-	{ days: 28, name: "28 days", note: "One cycle, one real chance." },
-	{ days: 56, name: "56 days", note: "Two cycles. The intended length." },
-	{ days: 84, name: "84 days", note: "Three cycles and a long siege." }
+	{ days: 56, name: "56 days", note: "Quick. You will have to hurry." },
+	{ days: 112, name: "112 days", note: "The intended length." },
+	{ days: 168, name: "168 days", note: "Room for a whole life together." }
 ];
 global.wsc_her_age = 28;
 global.wsc_you_age = 31;
@@ -63,11 +63,11 @@ global.wsc_rivals = {
 	victor: {
 		name: "Victor",
 		full: "Victor Lang",
-		age: 44,
+		age: 37,
 		trait: "status",
 		place: "office",
 		job: "Her director",
-		bio: "Never raises his voice. Has never had to. Two houses, no children, and lately he mentions it.",
+		bio: "Never raises his voice. Has never had to. Already a house on the hill, no children, and lately he mentions it.",
 		traits: { body: 42, charm: 50, status: 84, care: 34 },
 		his: "the house on the hill"
 	},
@@ -89,7 +89,7 @@ global.wsc_rivals = {
 		trait: "care",
 		place: "cafe",
 		job: "Your oldest friend",
-		bio: "He helped you both move in. He asks her how she is, and then waits for the answer.",
+		bio: "You introduced them. He asks her how she is, and then waits for the answer.",
 		traits: { body: 45, charm: 42, status: 42, care: 80 },
 		his: "the cottage by the locks"
 	}
@@ -137,9 +137,10 @@ global.wsc_side = {
 };
 
 // Places and time
-global.wsc_place_ids = ["home", "office", "gym", "bar", "cafe", "market", "nextdoor", "work", "his", "out"];
+global.wsc_place_ids = ["home", "hers", "office", "gym", "bar", "cafe", "market", "nextdoor", "work", "his", "out"];
 global.wsc_places = {
 	home: "Home",
+	hers: "Her flat",
 	office: "The office",
 	gym: "Kade's Gym",
 	bar: "The Lantern",
@@ -176,6 +177,15 @@ global.wsc_lies = [
 	"A class in town",
 	"A long walk, on her own"
 ];
+// Before you are together she owes you no explanations, so she says less and lies less.
+global.wsc_vague = [
+	"She has plans",
+	"Busy tonight",
+	"Seeing somebody",
+	"Out, she says"
+];
+// What the two of you are: s.stage
+global.wsc_together = ["Friends", "Dating", "Married"];
 global.wsc_stages = ["Nothing you have noticed", "Flirting", "They have kissed", "Lovers"];
 
 // One per week. These are true.
@@ -191,7 +201,19 @@ global.wsc_notes = [
 	"Female fruit flies can store sperm from several males. The contest goes on after the males have left.",
 	"Small male cuttlefish slip past a larger guard by displaying the colours of a female. Size is only one answer.",
 	"Many red deer stags never sire a calf. The hills are full of the ones who did not.",
-	"Every ancestor you have, without one exception, managed it."
+	"Every ancestor you have, without one exception, managed it.",
+	"The satin bowerbird decorates with anything blue, and steals it from the neighbours when he runs out.",
+	"In seahorses it is the male who carries the young. Nobody has found a rule that everything follows.",
+	"A jacana hen keeps several males, and each of them sits on a nest.",
+	"Albatross pairs dance together for years before they raise their first chick.",
+	"A hangingfly brings the female a meal. The bigger the meal, the longer she stays.",
+	"Prairie voles pair for life, more or less. Genetic tests are responsible for the \"more or less\".",
+	"When sage grouse gather to display, a few males get most of the mates. The others dance just as hard.",
+	"Side-blotched lizards come in three throat colours. Each beats one of the others and loses to the third.",
+	"A gentoo penguin courts with a pebble. A good pebble is often a stolen one.",
+	"A pair of burying beetles will raise a family together on one dead mouse. By beetle standards it is a marriage.",
+	"A male fiddler crab waves one huge claw at every female who passes. Most of them keep walking.",
+	"Great tits that find each other early in the winter tend to raise more chicks in the spring."
 ];
 
 // What you see when you follow her. Never graphic: the camera stays outside.
@@ -202,14 +224,14 @@ global.wsc_spy = {
 		],
 		flirt: [
 			"He is holding the pads and she is hitting them hard, laughing between rounds. When she misses he catches her glove and keeps it a second too long. She lets him.",
-			"He has finished his shift and has not left. They sit on the mats with their shoulders touching, sharing one bottle of water. She has not laughed like that at home this week."
+			"He has finished his shift and has not left. They sit on the mats with their shoulders touching, sharing one bottle of water. You have never made her laugh like that."
 		],
 		kiss: [
 			"The gym lights are off, except the one over the ropes. She has her back against the wall and her hands flat on his chest, and she is the one who leans in."
 		],
 		sex: [
 			"The flat above the gym has thin curtains. You see her pull him away from the window by his shirt. You see the shapes become one shape. Then the lamp goes out and you are a man standing in a car park, listening to his own pulse.",
-			"He carries her up the last few stairs because she dared him to. The door does not quite close. You hear her say his name in a voice you had thought was yours."
+			"He carries her up the last few stairs because she dared him to. The door does not quite close. You hear her say his name in a voice you had hoped was for you."
 		]
 	},
 	victor: {
@@ -253,7 +275,7 @@ global.wsc_spy = {
 			"They walk the towpath very slowly. Their hands brush, and brush again, and on the third time they stop pretending it is an accident."
 		],
 		kiss: [
-			"She is crying a little on the lock bridge and he is holding her, properly, the way you should have. She lifts her face. Your oldest friend closes his eyes first."
+			"She is crying a little on the lock bridge and he is holding her, properly, the way you would like to. She lifts her face. Your oldest friend closes his eyes first."
 		],
 		sex: [
 			"The cottage kitchen is lit up like a stage. He says something and she takes his face in both hands. They leave the kettle screaming on the stove. When he comes back to turn it off he is barefoot, and he is smiling, and he does not see you in the dark.",
@@ -262,10 +284,29 @@ global.wsc_spy = {
 	}
 };
 global.wsc_alone = [
-	"You follow her for two hours. She buys pears, reads half a chapter on a bench, and goes back to work. You learn that she eats the pears before she gets home.",
+	"You follow her for two hours. She buys pears, reads half a chapter on a bench, and goes back to work. You learn that she eats all of the pears.",
 	"She sits by herself with a coffee, writing a list. From where you stand you can make out one line: \"talk to him\".",
 	"Nothing happens. She stops outside the shop with the small shoes in the window, and stays there for longer than you expect."
 ];
+// Clues while she lives in her own flat
+global.wsc_clues_apart = {
+	dorian: [
+		"Her gym bag is by her door again. That is the fifth time this week.",
+		"Dorian says hello to you in the street, very warmly, like a man with a secret."
+	],
+	victor: [
+		"A long grey car is parked outside her building. The engine is still ticking.",
+		"There are flowers on her desk, the kind that come with a card. She has put the card in her bag."
+	],
+	eli: [
+		"She is humming something. You know all her songs, and you do not know this one.",
+		"There is a plectrum in the bowl where she keeps her keys. She does not play."
+	],
+	jonah: [
+		"Jonah calls you to catch up. He asks about everything except her.",
+		"She quotes something funny Jonah said on Tuesday. He told you he was busy on Tuesday."
+	]
+};
 global.wsc_clues = {
 	dorian: [
 		"She comes in with damp hair and says she showered at the gym. The gym closed at eight.",
@@ -299,7 +340,8 @@ global.wsc_ending_ids = [
 	"content",
 	"passive",
 	"tried",
-	"alone"
+	"alone",
+	"friend"
 ];
 global.wsc_endings = {
 	dynasty: {
@@ -308,6 +350,7 @@ global.wsc_endings = {
 	},
 	chose_you: {
 		title: "She chose you",
+		text1: "In the spring there is a baby with your father's ridiculous ears. {her} still has her own flat, and nobody can find anything in either place. You carry the baby along your hall at five in the morning, past the photographs, one by one. \"This is everybody,\" you are saying. \"Everybody, look.\"",
 		text: "In the spring there is a baby with your father's ridiculous ears. {her} finds you in the hall at five in the morning, holding it up to the photographs one by one. \"This is everybody,\" you are saying. \"Everybody, look.\""
 	},
 	watched_won: {
@@ -336,7 +379,8 @@ global.wsc_endings = {
 	},
 	replaced: {
 		title: "Selected against",
-		text: "She left with {r}, and by spring there are three of them. You see the pram outside the café. There is nothing wrong with you. There was only somebody else."
+		text0: "She has {r}'s child in the spring. You send a card. You see the pram outside the café, and she waves, because you are friends. There is nothing wrong with you. There was only somebody else.",
+		text: "She is with {r}, and by spring there are three of them. You see the pram outside the café. There is nothing wrong with you. There was only somebody else."
 	},
 	content: {
 		title: "The last of the line",
@@ -344,15 +388,23 @@ global.wsc_endings = {
 	},
 	passive: {
 		title: "The edge of the sand",
-		text: "The season happened, and you were near it. Most males of most species end exactly like this, and nobody writes about them. The boats go out. You have a biscuit."
+		text: "It all happened, and you were near it. Most males of most species end exactly like this, and nobody writes about them. The boats go out. You have a biscuit."
 	},
 	tried: {
 		title: "So close",
+		text1: "She is yours, as far as anybody is anybody's, and there is no child. Some lines need longer than you gave this one. {her} is asleep on your sofa with a book on her face. There is still time, she always says. There always was.",
 		text: "You did nearly everything right, and it did not take. That is most of natural selection: not a judgement, only a coin, thrown a great many times. {her} takes your hand. The calendar in the cupboard has another month in it."
 	},
 	alone: {
 		title: "Two suitcases",
+		title0: "Somebody else's arm",
+		text0: "There is no child, and she is on somebody else's arm. In the hall, the photographs stop where they stopped. You make eggs in the good pan, for one.",
+		text1: "There is no child, and she does not ring any more. In the hall, the photographs stop where they stopped. You make eggs in the good pan, for one.",
 		text: "There is no child, and there is no {her}. In the hall, the photographs stop where they stopped. You make eggs in the good pan, for one."
+	},
+	friend: {
+		title: "A very good friend",
+		text: "You are a very good friend to {her}. Everybody says so. She tells you about the others, and you listen, and you are good at it. In the hall there is a space on the wall where the next photograph would go."
 	}
 };
 

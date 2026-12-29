@@ -5,6 +5,8 @@
 //                check { trait, dc } rolls against a trait and then uses ok or fail
 //   fx:          bond trust taste suspicion energy money body charm status care,
 //                heat { rival: n }  side { woman: n }  deter { rival: days }
+//   title, text and label can have a version for each stage: text0 for friends, text1 for dating.
+//   from, upto:  the stages a scene or a choice belongs to. 0 friends, 1 dating, 2 married.
 //   day, from_end: fixed dates.  is_random, when_ok: may turn up on any night.
 //
 // Functions here must not use local variables from outside themselves. GML does not keep them.
@@ -22,25 +24,358 @@ wsc_add_scene("opening", {
 	title: "The last {line}",
 	text: [
 		"Tess next door has finished her roof and invited the whole street to stand under it.",
-		"You spend the evening watching people watch {her}. Dorian from the gym, who carries a full keg in under one arm. Victor, her director, who came for ten minutes and has stayed for three hours. Eli, playing guitar on the stairs. Jonah, your oldest friend, who has noticed that her glass is empty before you have.",
-		"Walking home, all forty metres of it, she takes your arm. \"I've stopped the pill,\" she says. \"I want a baby, {you}. I'd like it to be with you. But I'm not going to wait for you to decide what you are.\"",
-		"In the hall there is a photograph of your father, and his, and his. There are no brothers or cousins. The line goes back three hundred years, and it stops at your shoes."
+		"You came because {her} said she might. You have known her since the autumn, when Jonah introduced you. She remembers your name, laughs at about half of your jokes, and lives alone in a flat by the office. You like her very much. You have not told anybody.",
+		"You are not the only one. Dorian from the gym has carried a full keg in under one arm. Victor, her director, came for ten minutes and has stayed for three hours. Eli is playing guitar on the stairs. Jonah, your oldest friend, has noticed that her glass is empty before you have.",
+		"In your hall at home there is a photograph of your father, and his, and his. There are no brothers or cousins. The line goes back three hundred years, and it stops at your shoes."
 	],
 	choices: [
 		{
-			label: "\"I want that too.\"",
-			text: "She looks at you for a while, checking the workmanship. \"Then show me,\" she says.",
+			label: "Fill her glass and stay to talk",
+			text: "You talk until the music stops. \"You're easy to talk to,\" {her} says, as if she had only just found out. \"Come and find me some time.\"",
 			fx: { bond: 6 }
 		},
 		{
-			label: "\"What if I'm not sure?\"",
-			text: "\"Then at least you're honest.\" She lets go of your arm to find her keys, and does not take it again.",
-			fx: { trust: 8, bond: -3 }
+			label: "Offer to walk her home",
+			text: "It is ten minutes, and you make it last twenty. At the door she says, \"That was nice,\" and looks at you a moment longer than she needs to.",
+			fx: { trust: 8, bond: 3 }
 		},
 		{
-			label: "\"You had a good time tonight. I liked watching you.\"",
-			text: "She laughs, then sees that you mean it. \"Did you?\" she says, slowly, and files it away.",
+			label: "Stay by the wall, and watch them all try",
+			text: "You see who makes her laugh, and who only thinks he does. Late on she looks across the room, straight at you, and raises her glass. She knew where you were all along.",
 			fx: { taste: 10, trust: 3 }
+		}
+	]
+});
+
+// ----- Friends -----
+wsc_add_scene("official", {
+	title: "{her} and {r}",
+	upto: 0,
+	text: [
+		"{her} wants to tell you herself, before you hear it at the Lantern. She turns her cup round twice. \"{r} and I,\" she says. \"I think it's going to be a real thing.\""
+	],
+	choices: [
+		{
+			label: "Tell her how you feel",
+			check: { trait: "charm", dc: 56 },
+			ok: {
+				text: "It comes out in the wrong order, and it is all true. She puts the cup down. \"Why didn't you say?\" says {her}. Then: \"I need to think.\" She does not go to {r}'s that night, or the next.",
+				fx: { bond: 14, trust: 5 },
+				run: function(s, r) { return wsc_add_heat(s, r, -20); }
+			},
+			fail: {
+				text: "You start in the middle and never find the beginning. \"Oh, {you},\" she says, and holds your hand for a moment. Then she goes to meet {r}.",
+				run: function(s) { return wsc_fx_leave(s); }
+			}
+		},
+		{
+			label: "Say that you are happy for her",
+			text: "\"I am,\" you say, and you nearly are. She hugs you for a long time. You are still her friend, and friends can wait.",
+			fx: { trust: 10, bond: 4 },
+			run: function(s) { return wsc_fx_leave(s); }
+		}
+	]
+});
+
+wsc_add_scene("rain", {
+	is_random: true,
+	upto: 0,
+	title: "One umbrella",
+	when_ok: function(s) { return (s.gone == ""); },
+	text: [
+		"The sky opens over the harbour. {her} runs into the same doorway as you, soaked and laughing. You have an umbrella. It is not a big one."
+	],
+	choices: [
+		{
+			label: "Give it to her and get wet",
+			text: "\"Don't be stupid,\" she says, and takes your arm, and holds it over both of you. It covers nobody. You walk the whole way like that.",
+			fx: { bond: 7, care: 1 }
+		},
+		{
+			label: "Make her laugh until it stops",
+			check: { trait: "charm", dc: 46 },
+			ok: {
+				text: "It stops after ten minutes. Neither of you mentions it for another twenty.",
+				fx: { bond: 9, charm: 1 }
+			},
+			fail: {
+				text: "You do your impression of the harbour master. The harbour master is also in the doorway.",
+				fx: { bond: 3 }
+			}
+		},
+		{
+			label: "Say little, and look at her",
+			text: "She wrings out her hair and pretends not to notice you looking. After a while she stops pretending.",
+			fx: { taste: 6, bond: 2 }
+		}
+	]
+});
+
+wsc_add_scene("wardrobe", {
+	is_random: true,
+	upto: 0,
+	title: "Four floors up",
+	when_ok: function(s) { return (s.gone == ""); },
+	text: [
+		"{her} has bought a wardrobe. It is on the pavement. She lives on the fourth floor. \"I'll pay you in pizza,\" she says."
+	],
+	choices: [
+		{
+			label: "Carry it",
+			check: { trait: "body", dc: 48 },
+			ok: {
+				text: "You get it up there without stopping. She says nothing at all about your arms, twice.",
+				fx: { bond: 9, body: 1, energy: -12 }
+			},
+			fail: {
+				text: "It gets stuck on the third floor with you behind it. She passes you pizza through the gap. It is, she says, the best evening she has had in weeks.",
+				fx: { bond: 6, energy: -12 }
+			}
+		},
+		{
+			label: "Ring Dorian, who will do it in one go",
+			text: "He does it in one go. She gives him the first slice.",
+			fx: { bond: 2, taste: 3, heat: { dorian: 8 } }
+		}
+	]
+});
+
+wsc_add_scene("quiz", {
+	is_random: true,
+	upto: 0,
+	title: "Quiz night",
+	when_ok: function(s) { return (s.gone == ""); },
+	text: [
+		"The Lantern's quiz needs teams of two. Eli is already pulling out a chair for {her}. She looks round the room, and sees you."
+	],
+	choices: [
+		{
+			label: "Wave her over",
+			check: { trait: "status", dc: 46 },
+			ok: {
+				text: "You know all the capitals, and she knows all the songs. You win a ham. You agree to share custody of the ham.",
+				fx: { bond: 9, status: 1, heat: { eli: -5 } }
+			},
+			fail: {
+				text: "You come ninth out of nine. \"We were robbed,\" says {her}, and buys you a drink.",
+				fx: { bond: 5 }
+			}
+		},
+		{
+			label: "Partner Ines, and keep an eye on them",
+			text: "You and Ines win easily. You could not say what any of the questions were. {her} and Eli have their heads very close together.",
+			fx: { taste: 6, heat: { eli: 6 }, side: { ines: 7 } },
+			run: function(s) { return wsc_learn(s, "eli"); }
+		}
+	]
+});
+
+wsc_add_scene("keys", {
+	is_random: true,
+	upto: 0,
+	title: "Locked out",
+	when_ok: function(s) { return (s.gone == ""); },
+	text: [
+		"{her} rings at eleven. Her keys are inside, and she is not. The locksmith says two hours. \"You were the first person I thought of,\" she says, and then goes quiet, as if she had heard it too."
+	],
+	choices: [
+		{
+			label: "Bring a blanket and wait with her",
+			text: "You sit on the stairs and tell each other the worst things you did at school. When the locksmith comes, you are both a little sorry.",
+			fx: { bond: 10, care: 1, energy: -10 }
+		},
+		{
+			label: "Ask Tess to open the door",
+			text: "Tess has it open in forty seconds and will not say where she learned. {her} is impressed by both of you.",
+			fx: { bond: 4, side: { tess: 6 } }
+		}
+	]
+});
+
+wsc_add_scene("nudge", {
+	is_random: true,
+	upto: 0,
+	title: "Ines has a question",
+	when_ok: function(s) { return (s.gone == "" && s.bond >= 32); },
+	text: [
+		"Ines puts her coffee down opposite yours. \"Do you like {her},\" she says, \"or do you just happen to be standing near her all the time?\""
+	],
+	choices: [
+		{
+			label: "\"I like her. A lot.\"",
+			text: "\"Good,\" says Ines. \"Then say so before somebody else does. You didn't hear it from me, but she asked what you were doing on Friday.\"",
+			fx: { bond: 6, side: { ines: 3 } }
+		},
+		{
+			label: "\"I like watching other people like her.\"",
+			cond: function(s) { return s.taste >= 15; },
+			text: "Ines puts her head on one side. \"That,\" she says, \"is the most interesting thing you have ever told me.\"",
+			fx: { taste: 7, side: { ines: 6 } }
+		},
+		{
+			label: "\"We're just friends.\"",
+			text: "\"Of course,\" says Ines, in the voice she uses for witnesses.",
+			fx: { bond: -2, side: { ines: 6 } }
+		}
+	]
+});
+
+// ----- Dating -----
+wsc_add_scene("toothbrush", {
+	is_random: true,
+	from: 1, upto: 1,
+	title: "The second toothbrush",
+	when_ok: function(s) { return (s.gone == ""); },
+	text: [
+		"There is a toothbrush in your bathroom that is not yours. It is green. {her} has said nothing about it."
+	],
+	choices: [
+		{
+			label: "Clear a shelf for her",
+			text: "She finds it empty, with her name on a piece of tape. By the evening it is full. You did not know that anybody owned that many small bottles.",
+			fx: { bond: 9 }
+		},
+		{
+			label: "Say nothing either",
+			text: "You both say nothing, very happily, for a week.",
+			fx: { bond: 4, trust: 2 }
+		}
+	]
+});
+
+wsc_add_scene("key", {
+	is_random: true,
+	from: 1, upto: 1,
+	title: "A key",
+	when_ok: function(s) { return (s.gone == "" && s.bond >= 50); },
+	text: [
+		"{her} slides something across the table under her hand. It is the key to her flat. \"In case I'm locked out,\" she says. \"Obviously.\""
+	],
+	choices: [
+		{
+			label: "Give her yours",
+			text: "You take it off the ring there and then. She closes her hand around it and does not make a joke, which is how you know.",
+			fx: { bond: 8, trust: 7 }
+		},
+		{
+			label: "\"I'll only use it when you ask me to.\"",
+			text: "\"I know,\" she says. \"That's why you've got it.\"",
+			fx: { trust: 12 }
+		},
+		{
+			label: "\"And if I come in when you're not alone?\"",
+			cond: function(s) { return s.taste >= 25; },
+			text: "She laughs, and then she looks at you, and the laugh changes into something else. \"Then I suppose you'd have to sit down,\" says {her}.",
+			fx: { taste: 9, trust: 3 }
+		}
+	]
+});
+
+wsc_add_scene("weekend", {
+	is_random: true,
+	from: 1, upto: 1,
+	title: "Two days off",
+	when_ok: function(s) { return (s.gone == ""); },
+	text: [
+		"{her} has found a cabin up the coast. There is no signal, and there is one bed and a stove. \"Say yes before I read you the reviews,\" she says."
+	],
+	choices: [
+		{
+			label: "Say yes",
+			hint: "$120",
+			cond: function(s) { return s.money >= 120; },
+			text: "The stove smokes, and it rains sideways. Nobody finds you for two days. On the way back she falls asleep on your shoulder and you miss the stop on purpose.",
+			fx: { money: -120, bond: 13, trust: 5, energy: 15 }
+		},
+		{
+			label: "\"I'm saving up for something.\"",
+			text: "\"For what?\" says {her}. You say it is a surprise. She looks at you sideways for the rest of the evening, and is in a very good mood.",
+			fx: { bond: 4 }
+		}
+	]
+});
+
+wsc_add_scene("proposal", {
+	title: "The question",
+	from: 1,
+	text: [
+		"You have the money for it: the hall, the band, and a van for her things. You have had it for days. You keep taking it out and counting it, like a man in a fairy tale.",
+		"{her} is doing the crossword with her feet in your lap. \"Seven letters,\" she says. \"Promise.\""
+	],
+	choices: [
+		{
+			label: "Ask her",
+			hint: "For the wedding, the hall and the move",
+			cond: function(s) { return s.money >= wsc_wedding_cost(s); },
+			run: function(s) {
+				s.money -= wsc_wedding_cost(s);
+				wsc_fx(s, { bond: 10, trust: 8 });
+				wsc_push(s, "wedding");
+				if (s.flags[$ "ring"] ?? false) { return "You get down on the floor, which she thinks is about the pencil. Then she sees your grandmother's ring. \"Yes,\" says {her}, before you have said anything. \"Yes. Ask me properly. Yes.\""; }
+				return "You get down on the floor, which she thinks is about the pencil. \"Yes,\" says {her}, before you have finished. She writes it in the crossword. It does not fit, and she leaves it there.";
+			}
+		},
+		{
+			label: "\"Wedding's got seven letters too\"",
+			hint: "Not tonight",
+			text: "\"It doesn't fit with six down,\" she says. She does not look up, and she is smiling at the page.",
+			fx: { bond: 1 }
+		}
+	]
+});
+
+wsc_add_scene("wedding", {
+	title: "Married",
+	from: 1,
+	text: [
+		"The hall is too small and the band is too loud. Tess has built an arch. Ines cries, and denies it under questioning. All four of the men you worried about have come, in good suits.",
+		"The next morning a van brings {her}'s things to your house: eleven boxes of books, the wardrobe, and a plant that has never been well. She hangs a new photograph at the end of the row in the hall. It is the two of you."
+	],
+	choices: [
+		{
+			label: "Dance with her until they turn the lights off",
+			text: "You carry her shoes home, and then, for the last forty metres, her. \"Hello, {line},\" she says at the door.",
+			fx: { bond: 10 },
+			run: function(s) { wsc_fx_marry(s); }
+		},
+		{
+			label: "Let every one of them dance with her, and watch",
+			cond: function(s) { return s.taste >= 25; },
+			text: "She goes from one to the next, and over every shoulder she finds your face. \"You enjoyed that,\" she says in the dark afterwards, in your house, which is her house. It is not a question, and she is not cross.",
+			fx: { bond: 6, taste: 10, trust: 5 },
+			run: function(s) { wsc_fx_marry(s); }
+		}
+	]
+});
+
+wsc_add_scene("children", {
+	title: "The other question",
+	from: 1,
+	text: [
+		"It is late, and neither of you is asleep. You tell {her} about the photographs in the hall, and about being the last one. She is quiet for a bit.",
+		"\"I'm not doing it for a wall,\" she says. \"But I've thought about it. With you, I've thought about it.\" She turns over to see your face. \"What about you?\""
+	],
+	choices: [
+		{
+			label: "\"I want that. With you.\"",
+			hint: "You stop being careful",
+			text: "\"Then let's,\" says {her}. Neither of you can stop grinning, and it is another hour before anybody sleeps.",
+			fx: { bond: 8 },
+			run: function(s) { s.trying = true; s.her.cycleKnown = true; }
+		},
+		{
+			label: "\"Not yet.\"",
+			hint: "You can talk about it again",
+			text: "\"Not yet is fine,\" she says, and means it, and puts her cold feet on you.",
+			fx: { trust: 4 }
+		},
+		{
+			label: "\"I do. I'm not even sure it has to be mine.\"",
+			cond: function(s) { return s.taste >= 40; },
+			hint: "You stop being careful",
+			text: "She props herself up on one elbow. \"Say that again,\" says {her}, slowly. You say it again. It is the same sentence, and it is a different night.",
+			fx: { trust: 8, taste: 8 },
+			run: function(s) { s.trying = true; s.her.cycleKnown = true; }
 		}
 	]
 });
@@ -67,6 +402,7 @@ wsc_add_scene("caught", {
 	choices: [
 		{
 			label: "Tell her the truth",
+			text0: "\"I like you. I didn't know how to say it.\" She is angry, and under that, not only angry. \"Then say it,\" says {her}. \"With words. From the front.\"",
 			text: "\"I was scared I was losing you.\" She is angry, and under that, not only angry. \"Then talk to me. Don't hunt me.\"",
 			fx: { trust: -4, suspicion: 12, bond: 1 }
 		},
@@ -115,7 +451,7 @@ wsc_add_scene("confront", {
 wsc_add_scene("terms", {
 	title: "Terms",
 	text: [
-		"You talk until three in the morning, more honestly than you have in a year. She will not hide from you any more. She will go to who she likes, and she will come home and tell you.",
+		"You talk until three in the morning, more honestly than you ever have. She will not hide from you any more. She will go to who she likes, and she will come back and tell you.",
 		"\"So,\" she says, sitting up in the dark. \"What are the rules?\""
 	],
 	choices: [
@@ -130,9 +466,10 @@ wsc_add_scene("terms", {
 		},
 		{
 			label: "Her fertile days are yours",
-			hint: "No rivals near ovulation",
-			text: "\"The important days.\" She thinks about it. \"All right. Those are yours, if you use them.\"",
+			hint: "You two try for a child. No rivals near ovulation",
+			text: "\"The important days.\" She thinks about it. \"You and me, then. Properly. All right. Those are yours, if you use them.\"",
 			run: function(s) {
+				s.trying = true;
 				s.open = true;
 				s.terms = "window";
 				s.her.cycleKnown = true;
@@ -165,7 +502,7 @@ wsc_add_scene("invite", {
 			label: "Nobody. Stay in with me",
 			text: "She puts the phone face down on the table. \"Good answer,\" she says.",
 			fx: { bond: 3 },
-			run: function(s) { s.plan[2] = { place: "home", said: "Home", r: "", secret: false, invited: true, kind: "" }; }
+			run: function(s) { s.plan[2] = { place: wsc_nest(s), said: global.wsc_places[$ wsc_nest(s)], r: "", secret: false, invited: true, kind: "" }; }
 		}
 	]
 });
@@ -210,6 +547,7 @@ wsc_add_scene("offer_tess", {
 		},
 		{
 			label: "Say you need to ask {her} first",
+			from: 1,
 			cond: function(s) { return s.gone == ""; },
 			text: "",
 			run: function(s) {
@@ -219,7 +557,7 @@ wsc_add_scene("offer_tess", {
 					return "{her} is quiet for the length of a cup of tea. \"She asked you properly,\" she says at last. \"That's more than most people do. Yes. But you come home after.\"";
 				}
 				wsc_fx(s, { bond: -5, trust: 4 });
-				return "\"No,\" says {her}. \"God, {you}. We haven't even managed our own.\" You carry the answer back next door. Tess shrugs. \"Offer stands.\"";
+				return "\"No,\" says {her}. \"God, {you}. We haven't got one of our own.\" You carry the answer back next door. Tess shrugs. \"Offer stands.\"";
 			}
 		},
 		{
@@ -246,13 +584,13 @@ wsc_add_scene("offer_noor", {
 		},
 		{
 			label: "\"Polite. And taken.\"",
-			cond: function(s) { return s.gone == ""; },
+			cond: function(s) { return s.gone == "" && s.stage > 0; },
 			text: "\"Shame.\" She unlocks the door again, still smiling. \"I'm here every night.\"",
 			fx: { bond: 2 }
 		},
 		{
 			label: "\"Polite. And not ready.\"",
-			cond: function(s) { return s.gone != ""; },
+			cond: function(s) { return s.gone != "" || s.stage == 0; },
 			text: "\"Fair enough.\" She unlocks the door again and squeezes your arm. \"I'm here every night.\""
 		}
 	]
@@ -260,6 +598,9 @@ wsc_add_scene("offer_noor", {
 
 wsc_add_scene("offer_ines", {
 	title: "What Ines wants",
+	text0: [
+		"\"I'm her best friend,\" Ines says, to her coffee. \"So let me say this once, and you can decide that I didn't.\" She looks up. \"You look at her, and she looks at everybody. I look at you.\""
+	],
 	text: [
 		"\"I'm her best friend,\" Ines says, to her coffee. \"So let me say this once, and you can decide that I didn't.\" She looks up. \"I think she stopped seeing you properly a while ago. I didn't.\""
 	],
@@ -310,13 +651,16 @@ wsc_add_scene("found_out", {
 
 wsc_add_scene("positive", {
 	title: "Two lines",
+	text1: [
+		"{her} asks you to come round, and will not say why on the phone. She is holding it flat on her palm, like something that might fly off. \"Well,\" she says. Her voice is not working properly. \"Somebody managed it.\""
+	],
 	text: [
 		"{her} comes out of the bathroom holding it flat on her palm, like something that might fly off. \"Well,\" she says. Her voice is not working properly. \"Somebody managed it.\""
 	],
 	choices: [
 		{
 			label: "Hold her",
-			text: "You hold on for a long time. Over her shoulder is the hall, and the photographs. You find you are counting days.",
+			text: "You hold on for a long time. You think of the hall, and the photographs. You find you are counting days.",
 			fx: { bond: 10 }
 		},
 		{ label: "Ask whose it is", run: function(s) { return wsc_fx_ask_whose(s); } },
@@ -330,6 +674,11 @@ wsc_add_scene("positive", {
 
 wsc_add_scene("leaves", {
 	title: "Two suitcases",
+	title1: "The bench by the locks",
+	text1: [
+		"{her} asks you to meet her outside, which is how you know. She has your spare jumper in a bag, washed and folded.",
+		"\"I kept waiting for you to turn up,\" she says. \"I don't mean today.\""
+	],
 	text: [
 		"She has packed by the time you get in. She did it neatly. She has left you the good pan.",
 		"\"I kept waiting for you to turn up,\" {her} says. \"I don't mean tonight.\""
@@ -337,19 +686,23 @@ wsc_add_scene("leaves", {
 	choices: [
 		{
 			label: "Ask her to stay",
+			label1: "Ask her for another chance",
 			check: { trait: "care", dc: 62 },
 			ok: {
-				text: "You do not argue. You tell her three true things you should have said in the autumn. She sits down on a suitcase. \"One more chance,\" she says. \"I mean one.\"",
+				text: "You do not argue. You tell her three true things you should have said long ago. She sits down. \"One more chance,\" she says. \"I mean one.\"",
 				fx: { bond: 16 }
 			},
 			fail: {
+				text1: "\"That's what you said last time,\" she says gently. She leaves the bag on the bench between you.",
 				text: "\"That's what you said last time,\" she says gently, and the taxi sounds its horn.",
 				run: function(s) { return wsc_fx_leave(s); }
 			}
 		},
 		{
 			label: "Carry her cases down",
-			text: "You put them in the boot. She kisses your cheek. It is the kindest you have been to each other in a month.",
+			label1: "Let her go",
+			text1: "You tell her you understand, and you do. She kisses your cheek. It is the kindest you have been to each other in weeks.",
+			text: "You put them in the boot. She kisses your cheek. It is the kindest you have been to each other in weeks.",
 			fx: { trust: 10, bond: 5 },
 			run: function(s) { return wsc_fx_leave(s); }
 		}
@@ -358,12 +711,22 @@ wsc_add_scene("leaves", {
 
 wsc_add_scene("back", {
 	title: "The good pan",
+	title0: "It is over with him",
+	title1: "The spare jumper",
+	text0: [
+		"{her} sits down beside you on the harbour wall. \"It wasn't a real thing,\" she says. \"It turns out I kept telling him about you.\" She looks at the boats. \"I'm not saying anything. I'm only telling you that.\""
+	],
+	text1: [
+		"{her} is on your step, wearing your spare jumper, which she must have taken back out of the bag. \"I'm not saying it's fixed,\" she says. \"I'm saying I'd like some eggs.\""
+	],
 	text: [
 		"{her} is on the step with the two suitcases. \"I'm not saying it's fixed,\" she says. \"I'm saying I'd like some eggs.\""
 	],
 	choices: [
 		{
 			label: "Make the eggs",
+			label0: "\"I'm glad you told me.\"",
+			text0: "You sit there until your legs go numb. She is on her own again, and she knows exactly where you are.",
 			text: "You make them badly, because your hands are shaking. She eats all of them.",
 			fx: { bond: 6 },
 			run: function(s) { return wsc_come_home(s); }
@@ -385,10 +748,10 @@ wsc_add_scene("result", {
 
 wsc_add_scene("gala", {
 	title: "The company dinner",
-	day: 11,
+	day: 20,
 	when_ok: function(s) { return wsc_available(s, "victor"); },
 	text: [
-		"Victor's firm holds its dinner in the old customs house. {her} wears the green dress. There is a card with your name on it at a table near the kitchens, and a card with hers beside Victor's."
+		"Victor's firm holds its dinner in the old customs house. {her} wears the green dress. She got you an invitation too. There is a card with your name on it at a table near the kitchens, and a card with hers beside Victor's."
 	],
 	choices: [
 		{
@@ -426,9 +789,12 @@ wsc_add_scene("gala", {
 
 wsc_add_scene("barbecue", {
 	title: "Everybody's here",
-	day: 25,
+	day: 48,
+	text0: [
+		"It is a hot, bright Saturday. {her} says your garden is the best one in town and has invited everybody to it. By three o'clock every man you worry about is standing on your grass with one of your beers."
+	],
 	text: [
-		"It is the hottest day of the year. {her} has invited people round, and by three o'clock every man you worry about is standing in your garden with one of your beers."
+		"It is a hot, bright Saturday. {her} has invited people round to yours, and by three o'clock every man you worry about is standing in your garden with one of your beers."
 	],
 	choices: [
 		{
@@ -472,16 +838,30 @@ wsc_add_scene("barbecue", {
 
 wsc_add_scene("question", {
 	title: "What do you want?",
-	from_end: 9,
+	from_end: 12,
+	when_ok: function(s) { return s.gone == "" || s.stage == 0; },
+	text0: [
+		"{her} has come to borrow a ladder. She stops in the hall and looks at the photographs, one after the other, all the way along to the gap at the end.",
+		"\"You never say much about yourself, {you},\" she says. \"What do you want?\""
+	],
 	text: [
-		"{her} finds you in the hall, looking at the photographs. \"There isn't much of this left,\" she says. She means the summer. She means some other things too.",
+		"{her} finds you in the hall, looking at the photographs. \"You've been miles away all week,\" she says.",
 		"\"I've never actually heard you say it, {you}. What do you want?\""
 	],
 	choices: [
 		{
 			label: "\"A child. With you. I want us to go on.\"",
-			text: "She nods slowly. \"Then come to bed and stop looking at dead people.\"",
-			fx: { bond: 12 }
+			from: 1,
+			text: "She nods slowly. \"So do I,\" she says. \"Then come to bed, and stop looking at dead people.\"",
+			fx: { bond: 12 },
+			run: function(s) { s.trying = true; }
+		},
+		{
+			label: "\"You. I've wanted to say that for a long time.\"",
+			upto: 0,
+			cond: function(s) { return s.gone == ""; },
+			text: "She holds on to the ladder. \"You picked a good moment,\" says {her}, \"I can't even run away.\" She does not look as if she wants to.",
+			fx: { bond: 16, trust: 5 }
 		},
 		{
 			label: "\"I want you to have the best. Even if it isn't me.\"",
@@ -505,6 +885,8 @@ wsc_add_scene("question", {
 wsc_add_scene("album", {
 	is_random: true,
 	title: "Her mother calls",
+	from: 1,
+	when_ok: function(s) { return s.gone == ""; },
 	text: [
 		"{her} has her mother on speaker. Her mother is describing, in detail, a cousin's new baby. \"And how is {you}?\" she says, in the tone of somebody asking after a boiler."
 	],
@@ -535,6 +917,7 @@ wsc_add_scene("storm", {
 	text: [
 		"The storm takes the lights out at nine. The whole street goes black and starts to laugh. {her} finds the candles, and then there is nothing at all to do."
 	],
+	from: 2,
 	when_ok: function(s) { return (s.gone == ""); },
 	choices: [
 		{
@@ -586,6 +969,7 @@ wsc_add_scene("song", {
 wsc_add_scene("sofa", {
 	is_random: true,
 	title: "Jonah needs a sofa",
+	from: 2,
 	when_ok: function(s) { return ((s.gone == "") && wsc_available(s, "jonah")); },
 	text: [
 		"There is a burst pipe at the cottage. Jonah stands on your doorstep with a bag and an apologetic pie. \"It's two nights. Three at most.\""
@@ -605,7 +989,7 @@ wsc_add_scene("sofa", {
 		},
 		{
 			label: "Say no",
-			text: "\"No, sure,\" he says. {her} has heard it all from the stairs. \"He carried our bed up here,\" she says.",
+			text: "\"No, sure,\" he says. {her} has heard it all from the stairs. \"He carried all my boxes up here,\" she says.",
 			fx: { bond: -6, heat: { jonah: 3 } }
 		}
 	]
@@ -669,6 +1053,8 @@ wsc_add_scene("offerjob", {
 wsc_add_scene("dream", {
 	is_random: true,
 	title: "Four in the morning",
+	from: 2,
+	when_ok: function(s) { return s.gone == ""; },
 	text: [
 		"You are awake. {her} is asleep with one hand open on the pillow. Three hundred years of men had to get this right, one after the other, and it has all come down to somebody who forgot to buy milk."
 	],
@@ -685,7 +1071,7 @@ wsc_add_scene("dream", {
 		},
 		{
 			label: "Decide that it does not matter",
-			text: "Most lines end. The world is full of people anyway. You sleep better than you have in a month.",
+			text: "Most lines end. The world is full of people anyway. You sleep better than you have in weeks.",
 			fx: { energy: 20, trust: 1 }
 		}
 	]
@@ -700,10 +1086,20 @@ wsc_add_scene("ring", {
 	choices: [
 		{
 			label: "Buy it back for {her}",
+			from: 2,
 			cond: function(s) { return (s.money >= 160 && (s.gone == "")); },
 			hint: "$160",
 			text: "You do not make a speech. She puts it on herself and holds her hand up to the light. \"It's too big,\" she says, and closes her fist around it.",
 			fx: { money: -160, bond: 12, status: 2 }
+		},
+		{
+			label: "Buy it back, and keep it for one day",
+			upto: 1,
+			cond: function(s) { return s.money >= 160; },
+			hint: "$160",
+			text: "You put it in the drawer with the spare keys. For the rest of the week you keep opening the drawer.",
+			fx: { money: -160, status: 2 },
+			run: function(s) { s.flags.ring = true; }
 		},
 		{
 			label: "Leave it there",
@@ -734,9 +1130,17 @@ wsc_add_scene("darts", {
 		},
 		{
 			label: "Go home to {her}",
+			label1: "Go round to {her}'s",
+			from: 1,
 			cond: function(s) { return (s.gone == ""); },
 			text: "\"You smell of beer and virtue,\" she says, and makes room for you on the sofa.",
 			fx: { bond: 4 }
+		},
+		{
+			label: "\"I have plans, actually\"",
+			upto: 0,
+			text: "You do not, and she knows it. \"Of course,\" says Noor. \"Give your plans my love.\"",
+			fx: { side: { noor: 2 } }
 		}
 	]
 });
@@ -764,6 +1168,7 @@ wsc_add_scene("shelf", {
 wsc_add_scene("ines_warn", {
 	is_random: true,
 	title: "Ines, off the record",
+	from: 1,
 	when_ok: function(s) { return (s.rivals[$ wsc_top_rival(s)].heat >= 35 && !s.open); },
 	text: [
 		"Ines sits down across from you without asking. \"I'm not telling you anything,\" she says. \"I'm asking whether you've been paying attention.\""
@@ -796,14 +1201,15 @@ wsc_add_scene("ines_warn", {
 wsc_add_scene("tidy", {
 	is_random: true,
 	title: "A day with nothing in it",
+	from: 2,
 	when_ok: function(s) { return (s.gone == ""); },
 	text: [
-		"Rain. No plans. {her} is on the floor in your old jumper, sorting a drawer that has not been opened since you moved in."
+		"Rain. No plans. {her} is on the floor in your old jumper, sorting a drawer that you had both been afraid of."
 	],
 	choices: [
 		{
 			label: "Get down on the floor with her",
-			text: "You find the tickets from your first film, a foreign coin, and a photo of the two of you at the harbour, sunburnt and very pleased with yourselves.",
+			text: "You find your old school reports, which she reads aloud, the tickets from your first film, a foreign coin, and a photo of the two of you at the harbour, sunburnt and very pleased with yourselves.",
 			fx: { bond: 7 }
 		},
 		{
@@ -817,7 +1223,8 @@ wsc_add_scene("tidy", {
 wsc_add_scene("nursery", {
 	is_random: true,
 	title: "The small room",
-	when_ok: function(s) { return (s.gone == ""); },
+	from: 2,
+	when_ok: function(s) { return (s.gone == "" && s.trying && s.her.preg.by == ""); },
 	text: [
 		"{her} is standing in the box room with a tape measure. \"I'm not doing anything,\" she says. \"I'm only measuring.\""
 	],
@@ -844,11 +1251,11 @@ wsc_add_scene("nursery", {
 
 // ----- The "Who is it tonight?" choices -----
 function wsc_invite_text() {
-	return "She raises an eyebrow at your answer, and types it. A reply comes in under a minute. \"Eight o'clock,\" she reads. \"Here.\"";
+	return "She raises an eyebrow at your answer, and types it. A reply comes in under a minute. \"Eight o'clock,\" she reads. \"Here, with us.\"";
 }
 function wsc_can_invite(s, _arg, _choice) {
 	return wsc_available(s, _choice.who) && s.rivals[$ _choice.who].heat >= 35;
 }
 function wsc_do_invite(s, _arg, _choice) {
-	s.plan[2] = { place: "home", said: global.wsc_rivals[$ _choice.who].name + " is coming over", r: _choice.who, secret: true, invited: true, kind: "" };
+	s.plan[2] = { place: wsc_nest(s), said: global.wsc_rivals[$ _choice.who].name + " is coming over", r: _choice.who, secret: true, invited: true, kind: "" };
 }

@@ -1,9 +1,11 @@
 // Everything the player can do with a part of the day.
 //
 //   wsc_add_action(name, place, label, hint, options)
+//   place: one from scr_data, "her" (where she lives) or "with" (where she is now)
 //   options: cost (energy), money, phases (0 morning, 1 afternoon, 2 evening), cond (when offered),
 //            run (returns the text to show, or "" if it opened a scene),
-//            free (takes no time), odds (chance shown in the hint), side (time with a side character)
+//            free (takes no time), odds and odds_text (chance shown in the hint),
+//            need (returns why it cannot be done yet, or ""), label0 and label1 (for friends, for dating), side (time with a side character)
 
 global.wsc_action_list = {};
 global.wsc_action_ids = [];
@@ -13,7 +15,7 @@ function wsc_add_action(_name, _place, _label, _hint, _options) {
 	var _action = {
 		name: _name, place: _place, label: _label, hint: _hint,
 		cost: 0, money: 0, phases: [0, 1, 2], free: false, side: "",
-		cond: wsc_always, run: wsc_nothing, odds: wsc_nothing, has_odds: false
+		cond: wsc_always, run: wsc_nothing, odds: wsc_nothing, has_odds: false, odds_text: "to make him back off", need: wsc_nothing
 	};
 	var _keys = struct_get_names(_options);
 	for (var _i = 0; _i < array_length(_keys); _i++) {
@@ -26,10 +28,11 @@ function wsc_add_action(_name, _place, _label, _hint, _options) {
 function wsc_always(s) { return true; }
 function wsc_nothing(s) { return ""; }
 
-wsc_add_action("love", "home", "Take her to bed", "Your chance at an heir", {
+wsc_add_action("love", "her", "Take her to bed", "Your chance at an heir", {
 	cost: 18,
 	phases: [2],
-	cond: wsc_her_home,
+	label1: "Stay the night",
+	cond: function(s) { return wsc_her_home(s) && s.stage > 0; },
 	run: function(s) {
 		var top = s.rivals[$ wsc_top_rival(s)].heat;
 		var p = wsc_clamp(((0.42 + (s.bond / 190) + ((wsc_your_pull(s) - 42) / 130)) - (top / 420)) + (s.boost > 0 ? 0.08 : 0), 0.08, 0.96);
@@ -42,10 +45,10 @@ wsc_add_action("love", "home", "Take her to bed", "Your chance at an heir", {
 			]);
 		}
 		s.flags.content = false;
-		if (s.her.preg.by == "") { array_push(s.her.encounters, { by: "you", day: s.day, v: wsc_virility(s) }); }
+		if (s.her.preg.by == "") { array_push(s.her.encounters, { by: "you", day: s.day, v: wsc_virility(s) * (s.trying ? 1 : 0.06) }); }
 		s.lastLove = s.day;
 		wsc_fx(s, { bond: 3 });
-		if (s.boost > 0) { return "There is something in you tonight that was not there last month. {her} feels it, and pulls back to look at you. \"Where did you come from?\" she says. You do not tell her. You turn off the lamp."; }
+		if (s.boost > 0) { return "There is something in you tonight that was not there before. {her} feels it, and pulls back to look at you. \"Where did you come from?\" she says. You do not tell her. You turn off the lamp."; }
 		return wsc_pick(s, [
 			"She meets you halfway across the room. The lamp goes over and nobody picks it up. Afterwards she lies with her head on your chest, listening to whatever is in there.",
 			"It is slow and familiar, and then all at once it is not familiar at all. \"Hello,\" she says afterwards, as if you had been away.",
@@ -54,8 +57,9 @@ wsc_add_action("love", "home", "Take her to bed", "Your chance at an heir", {
 	}
 });
 
-wsc_add_action("talk", "home", "Talk with her", "Learn what she wants", {
+wsc_add_action("talk", "her", "Talk with her", "Learn what she wants", {
 	cost: 8,
+	label0: "Drop in for a chat",
 	cond: wsc_her_home,
 	run: function(s) {
 		s.lastTouch = s.day;
@@ -71,19 +75,86 @@ wsc_add_action("talk", "home", "Talk with her", "Learn what she wants", {
 				care: "\"Do you know what I like?\" she says. \"When somebody remembers. Not flowers. When I say a thing once and somebody remembers it.\""
 			}, order[n]) + ((n > 0) ? " That matters to her as well: " : " You think that is the thing she is drawn to most: ") + string_lower(global.wsc_traits[$ order[n]].name) + ".";
 		}
+		if (s.stage == 0) {
+			return wsc_pick(s, [
+				"You stay for one cup of tea and leave three hours later.",
+				"She shows you the view from her fire escape, which is of another fire escape. You both think it is very funny.",
+				"She tells you about her day, and you ask the second question, the one after \"how was it\"."
+			]);
+		}
 		if (!s.her.cycleKnown) {
 			s.her.cycleKnown = true;
-			return "She shows you the calendar on the inside of the bathroom cupboard, with the days ringed in pencil. \"There,\" says {her}. \"Now you can't say you didn't know.\"";
+			return "She shows you the calendar on the inside of the bathroom cupboard, with some days ringed in pencil. \"Those are the days to be careful,\" says {her}. \"Or not careful. One day.\"";
 		}
 		return wsc_pick(s, [
 			"You talk about nothing for two hours. It is the best nothing you have had in weeks.",
 			"She tells you about her day, and you ask the second question, the one after \"how was it\".",
-			"You argue happily about names. She hates all of yours."
+			"You argue happily about where you will both live when you are eighty."
 		]);
 	}
 });
 
-wsc_add_action("cook", "home", "Cook for her", "Bond and care", {
+wsc_add_action("askout", "her", "Ask her out", "To be more than friends", {
+	cost: 6,
+	odds: wsc_ask_odds,
+	odds_text: "that she says yes",
+	cond: function(s) { return wsc_her_home(s) && s.stage == 0; },
+	need: function(s) { return (s.bond < WSC_ASK_AT) ? "Interest " + string(floor(s.bond)) + " of " + string(WSC_ASK_AT) : ""; },
+	run: wsc_fx_ask_out
+});
+
+wsc_add_action("propose", "her", "Ask her to marry you", "She will move in with you", {
+	cost: 0,
+	free: true,
+	cond: function(s) { return wsc_her_home(s) && s.stage == 1; },
+	need: function(s) {
+		if (s.bond < WSC_WED_AT) { return "Closeness " + string(floor(s.bond)) + " of " + string(WSC_WED_AT); }
+		return (s.money < wsc_wedding_cost(s)) ? "You need $" + string(wsc_wedding_cost(s)) : "";
+	},
+	run: function(s) {
+		s.lastTouch = s.day;
+		wsc_push(s, "proposal");
+		return "";
+	}
+});
+
+wsc_add_action("children", "her", "Talk about children", "Whether you both want them", {
+	cost: 6,
+	cond: function(s) { return wsc_her_home(s) && s.stage > 0 && !s.trying && s.her.preg.by == ""; },
+	need: function(s) {
+		var _at = (s.stage == 2) ? 40 : 62;
+		return (s.bond < _at) ? "Closeness " + string(floor(s.bond)) + " of " + string(_at) : "";
+	},
+	run: function(s) {
+		s.lastTouch = s.day;
+		wsc_push(s, "children");
+		return "";
+	}
+});
+
+wsc_add_action("join", "with", "Join her", "Time together. A rival there gets less of it", {
+	cost: 10,
+	cond: wsc_she_is_out,
+	run: function(s) {
+		var p = s.plan[s.phase];
+		s.lastTouch = s.day;
+		wsc_fx(s, { bond: 3 + (s.you.charm / 40) });
+		if (p.r != "") {
+			// He still gets his talk, and nothing more
+			var r = p.r;
+			p.kind = "talk";
+			wsc_add_heat(s, r, -3);
+			return "You pull up a chair, or what passes for one. " + global.wsc_rivals[$ r].name + " is there as well, and is very polite about it. {her} talks to both of you. By the end she is mostly talking to you.";
+		}
+		return wsc_pick(s, [
+			"\"Oh, good,\" says {her} when she sees you, and moves her bag off the seat.",
+			"You were only passing. She was only about to leave. You are both still there an hour later.",
+			"She is trying to choose between two things. You pick the wrong one, and it makes the choice easier for her."
+		]);
+	}
+});
+
+wsc_add_action("cook", "her", "Cook for her", "Bond and care", {
 	cost: 12,
 	money: 15,
 	phases: [2],
@@ -99,8 +170,9 @@ wsc_add_action("cook", "home", "Cook for her", "Bond and care", {
 	}
 });
 
-wsc_add_action("date", "home", "Take her out", "A big night, if you can pay", {
+wsc_add_action("date", "her", "Take her out", "A big night, if you can pay", {
 	cost: 16,
+	label0: "Take her out, as friends",
 	money: 70,
 	phases: [2],
 	cond: wsc_her_home,
@@ -109,6 +181,12 @@ wsc_add_action("date", "home", "Take her out", "A big night, if you can pay", {
 		wsc_train(s, "charm", 2);
 		wsc_fx(s, { bond: 6 + (s.you.charm / 22) });
 		wsc_add_heat(s, wsc_top_rival(s), -3);
+		if (s.stage == 0) {
+			return wsc_pick(s, [
+				"You take her to the place on the pier and she has two desserts. Walking back she bumps your shoulder with hers, twice, on purpose.",
+				"You find a bar with a terrible band. {her} dances with a retired postman, and then with you. The postman was better. She stays with you."
+			]);
+		}
 		return wsc_pick(s, [
 			"You take her to the place on the pier and she has two desserts. Walking back, she puts her cold hand in your pocket and leaves it there.",
 			"You get lost on purpose and find a bar with a terrible band. {her} dances with a retired postman. She keeps looking to see if you are looking."
@@ -126,10 +204,10 @@ wsc_add_action("rest", "home", "Rest", "Recover energy", {
 	}
 });
 
-wsc_add_action("phone", "home", "Look at her phone", "See who she is close to. She may catch you", {
+wsc_add_action("phone", "her", "Look at her phone", "See who she is close to. She may catch you", {
 	cost: 5,
 	phases: [0, 2],
-	cond: function(s) { return (wsc_her_home(s) && !s.open); },
+	cond: function(s) { return (wsc_her_home(s) && !s.open && s.stage > 0); },
 	run: function(s) {
 		if (wsc_rnd(s) < (0.2 + (s.suspicion / 220))) {
 			wsc_fx(s, { trust: -12, suspicion: 22, bond: -4 });
@@ -143,9 +221,9 @@ wsc_add_action("phone", "home", "Look at her phone", "See who she is close to. S
 	}
 });
 
-wsc_add_action("confront", "home", "Ask her about someone", "Have it out, or let it in", {
+wsc_add_action("confront", "her", "Ask her about someone", "Have it out, or let it in", {
 	cost: 6,
-	cond: function(s) { return ((wsc_her_home(s) && !s.open) && (wsc_confrontable(s) != "")); },
+	cond: function(s) { return ((wsc_her_home(s) && !s.open && s.stage > 0) && (wsc_confrontable(s) != "")); },
 	run: function(s) {
 		var r = wsc_confrontable(s);
 		s.lastTouch = s.day;
@@ -154,7 +232,7 @@ wsc_add_action("confront", "home", "Ask her about someone", "Have it out, or let
 	}
 });
 
-wsc_add_action("invite", "home", "Ask her to invite someone over", "You choose who", {
+wsc_add_action("invite", "her", "Ask her to invite someone over", "You choose who", {
 	cost: 0,
 	phases: [0, 1],
 	free: true,
@@ -165,7 +243,7 @@ wsc_add_action("invite", "home", "Ask her to invite someone over", "You choose w
 	}
 });
 
-wsc_add_action("watch", "home", "Stay in the room", "She knows that you are there", {
+wsc_add_action("watch", "her", "Stay in the room", "She knows that you are there", {
 	cost: 8,
 	phases: [1, 2],
 	cond: function(s) { return ((s.open && (s.plan[s.phase].r != "")) && s.plan[s.phase].secret); },
@@ -185,7 +263,7 @@ wsc_add_action("watch", "home", "Stay in the room", "She knows that you are ther
 	}
 });
 
-wsc_add_action("waitup", "home", "Wait up for her", "She will tell you about it", {
+wsc_add_action("waitup", "her", "Wait up for her", "She will tell you about it", {
 	cost: 4,
 	phases: [2],
 	cond: function(s) { return ((s.open && (s.plan[2].r != "")) && s.plan[2].secret); },
@@ -195,11 +273,12 @@ wsc_add_action("waitup", "home", "Wait up for her", "She will tell you about it"
 		s.boost = 2;
 		s.lastTouch = s.day;
 		wsc_fx(s, { taste: 5, bond: 6, trust: 3 });
+		if (s.stage < 2) { return "You have the key to her flat, so you wait there. She comes in at one and does not turn the light on. \"Do you want to know?\" she says. You do. She tells you about " + global.wsc_rivals[$ r].name + " in the dark, in order, leaving in the parts that people usually leave out."; }
 		return "She comes in at one with her shoes in her hand and finds you sitting on the stairs. \"Do you want to know?\" she says. You do. She tells you about " + global.wsc_rivals[$ r].name + " in the dark, in order, leaving in the parts that people usually leave out.";
 	}
 });
 
-wsc_add_action("yield", "home", "Tell her whose it should be", "Give up your own chance, on purpose", {
+wsc_add_action("yield", "her", "Tell her whose it should be", "Give up your own chance, on purpose", {
 	phases: [0, 1, 2],
 	free: true,
 	cond: function(s) { return ((((wsc_her_home(s) && s.open) && s.taste >= 55) && (s.yielded == "")) && (s.her.preg.by == "")); },
@@ -209,7 +288,7 @@ wsc_add_action("yield", "home", "Tell her whose it should be", "Give up your own
 	}
 });
 
-wsc_add_action("close", "home", "Ask her to end the arrangement", "Back to just the two of you", {
+wsc_add_action("close", "her", "Ask her to end the arrangement", "Back to just the two of you", {
 	cost: 6,
 	cond: function(s) { return (wsc_her_home(s) && s.open); },
 	run: function(s) {
@@ -226,7 +305,7 @@ wsc_add_action("close", "home", "Ask her to end the arrangement", "Back to just 
 	}
 });
 
-wsc_add_action("shift", "work", "Work a shift", "Rent is due every Sunday", {
+wsc_add_action("shift", "work", "Work a shift", "Money for rent, and for later", {
 	cost: 20,
 	phases: [0, 1],
 	run: function(s) {
@@ -314,14 +393,18 @@ wsc_add_action("tour", "bar", "Pay for Eli's tour", "He leaves town for two week
 
 wsc_add_action("ines", "cafe", "Coffee with Ines", "She likes status, and knows things", { cost: 12, money: 8, phases: [1], side: "ines" });
 
-wsc_add_action("gossip", "cafe", "Ask Ines what she knows", "She may tell you about a rival", {
+wsc_add_action("gossip", "cafe", "Ask Ines what she knows", "About her, and about the others", {
 	cost: 6,
 	phases: [1],
 	cond: function(s) { return (s.women.ines.bond >= 28 && !s.open && s.gone == ""); },
 	run: function(s) {
+		if (s.stage == 0 && array_length(s.her.wants) == 0) {
+			array_push(s.her.wants, wsc_at(wsc_wants_order(s), 0));
+			return "\"You want to know what she likes?\" says Ines. \"" + global.wsc_traits[$ s.her.wants[0]].name + ". She has always gone for " + string_lower(global.wsc_traits[$ s.her.wants[0]].name) + ". You didn't hear it from me.\"";
+		}
 		var r = wsc_top_rival(s);
 		var _x = s.rivals[$ r];
-		if (wsc_stage(_x.heat) == 0) { return "\"Honestly? Nothing,\" says Ines. \"She talks about you. It's quite boring.\""; }
+		if (wsc_stage(_x.heat) == 0) { return "\"Honestly? Nothing,\" says Ines. \"She talks about you more than you'd think.\""; }
 		if (_x.known >= wsc_stage(_x.heat)) { return "\"You already know what I know,\" says Ines. \"So what are you going to do with it?\""; }
 		wsc_learn(s, r);
 		return "\"I didn't say this,\" says Ines, and she says it: " + global.wsc_rivals[$ r].name + ". " + wsc_at([
@@ -393,8 +476,9 @@ wsc_add_action("clinic", "market", "Fertility clinic", "Supplements, and better 
 	cond: function(s) { return s.vitamins <= 0; },
 	run: function(s) {
 		s.vitamins = 10;
+		if (s.stage == 0) { return "The doctor turns the screen round so that you can see them swimming. \"Plenty,\" she says. \"Now you only need somebody who wants to meet them.\""; }
 		s.her.cycleKnown = true;
-		return "The doctor turns the screen round so that you can see them swimming. \"Plenty,\" she says. \"It's mostly a question of turning up on the right day.\" She draws you a chart of when that is.";
+		return "The doctor turns the screen round so that you can see them swimming. \"Plenty,\" she says. \"It's mostly a question of turning up on the right day.\" She draws you a chart to work it out with {her}.";
 	}
 });
 
@@ -427,13 +511,13 @@ wsc_add_action("tip", "work", "Report Victor to his board", "You need to know so
 		}
 		wsc_fx(s, { suspicion: 15, trust: -6 });
 		wsc_add_heat(s, "victor", 5);
-		return "Nothing happens to Victor. {her} is called into a small room and asked questions. She comes home white with anger and wonders aloud who could have done it.";
+		return "Nothing happens to Victor. {her} is called into a small room and asked questions. She tells you about it, white with anger, and wonders aloud who could have done it.";
 	}
 });
 
 wsc_add_action("follow", "out", "Follow her", "See where she really goes", {
 	cost: 14,
-	cond: function(s) { return (((s.gone == "") && !s.open) && (s.plan[s.phase].place != "home" || (s.plan[s.phase].r != ""))); },
+	cond: function(s) { return (((s.gone == "") && !s.open) && (s.plan[s.phase].place != wsc_nest(s) || (s.plan[s.phase].r != ""))); },
 	run: function(s) {
 		var p = s.plan[s.phase];
 		if (wsc_rnd(s) < (0.1 + (s.suspicion / 190))) {
@@ -459,13 +543,13 @@ wsc_add_action("winback", "out", "Go and see her", "You could still mend it", {
 	run: function(s) {
 		wsc_fx(s, { bond: 3 + (s.you.care / 25) });
 		s.lastTouch = s.day;
-		if (s.bond >= 46 && (s.day - s.goneSince) >= 3) {
+		if (s.bond >= 50 && (s.day - s.goneSince) >= 3) {
 			wsc_push(s, "back");
 			return "";
 		}
 		return wsc_pick(s, [
-			"She lets you buy the coffee. You talk about the weather, then about the boiler, and then for one minute about something real.",
-			"You do not ask her to come back. You ask how she is sleeping. She looks at you oddly. \"Badly,\" she says."
+			(s.stage == 0) ? "You are still her friend. You talk about the ferry, then about the weather, and then for one minute about whether she is happy." : "She lets you buy the coffee. You talk about the weather, then about the boiler, and then for one minute about something real.",
+			"You do not ask her for anything. You ask how she is sleeping. She looks at you oddly. \"Badly,\" she says."
 		]);
 	}
 });
