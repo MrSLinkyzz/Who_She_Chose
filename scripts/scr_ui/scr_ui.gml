@@ -188,6 +188,13 @@ function ui_width(_text, _font) {
 	draw_set_font(_font);
 	return string_width(_text) / 2;
 }
+/// @desc Shortens a text until it fits the width.
+function ui_fit(_text, _font, _width) {
+	if (ui_width(_text, _font) <= _width) { return _text; }
+	var _n = string_length(_text);
+	while (_n > 1 && ui_width(string_copy(_text, 1, _n) + "...", _font) > _width) { _n--; }
+	return string_copy(_text, 1, _n) + "...";
+}
 /// @desc Distance between lines, in font units (twice the screen size).
 function ui_line(_font) {
 	var u = global.ui;
@@ -491,6 +498,7 @@ function ui_draw_game() {
 	u.clip_top = UI_TOP;
 	var _bottom = ui_draw_story(s, 40, UI_TOP + 26 - u.scroll, UI_SPLIT - 80);
 	u.scroll_max = max(0, _bottom + u.scroll + 40 - UI_H);
+	u.scroll = min(u.scroll, u.scroll_max);
 	ui_scrollbar(UI_SPLIT - 8, UI_TOP, u.scroll, u.scroll_max);
 
 	ui_box(UI_SPLIT, UI_TOP, UI_W - UI_SPLIT, UI_H - UI_TOP, COL_DEEP);
@@ -505,6 +513,7 @@ function ui_draw_game() {
 		case "you": _py = ui_panel_you(s, _px, _py, _pw); break;
 	}
 	u.panel_max = max(0, _py + u.panel + 30 - UI_H);
+	u.panel = min(u.panel, u.panel_max);
 	ui_scrollbar(UI_W - 8, u.clip_top, u.panel, u.panel_max);
 
 	u.clip_top = 0;
@@ -515,7 +524,7 @@ function ui_draw_game() {
 		var _x = UI_SPLIT + (_i * 105);
 		var _on = u.tab == _tabs[_i];
 		var _over = ui_hit(_x, UI_TOP, 105, 47, "tab", _tabs[_i]);
-		ui_text(_x + 52, UI_TOP + 14, _names[_i], u.body, (_on || _over) ? COL_INK : COL_DIM, 400, fa_center);
+		ui_text(_x + 52, UI_TOP + 14, ui_fit(_names[_i], u.body, 98), u.body, (_on || _over) ? COL_INK : COL_DIM, 400, fa_center);
 		if (_on) { ui_box(_x, UI_TOP + 45, 104, 3, COL_HOT); }
 	}
 	ui_wire(UI_SPLIT, UI_TOP + 48, UI_W, UI_TOP + 48, COL_LINE);
@@ -556,7 +565,7 @@ function ui_draw_story(s, _x, _y, _w) {
 		_y += ui_paragraphs(_x, _y, _scene.text, u.body, COL_INK, _read) + 10;
 		for (var _i = 0; _i < array_length(_scene.choices); _i++) {
 			var _c = _scene.choices[_i];
-			var _h = ui_height(_c.label, u.body, _w - 330) + 22;
+			var _h = max(ui_height(_c.label, u.body, _w - 330), ui_height(_c.hint, u.small, 270)) + 22;
 			var _over = ui_hit(_x, _y, _w, _h, "choice", _c.index);
 			ui_box(_x, _y, _w, _h, _over ? c_white : COL_INK, 8);
 			ui_text(_x + 16, _y + 11, string(_i + 1), u.body, COL_PLUM);
@@ -668,7 +677,7 @@ function ui_panel_her(s, _x, _y, _w) {
 	if (s.her.preg.known) { _y += ui_text(_x, _y, "She is pregnant.", u.small, COL_INK) + 14; }
 	else if (!s.her.cycleKnown) { _y += ui_text(_x, _y, "You do not know the days yet. Talk with her more, or ask the clinic.", u.small, COL_INK, _w) + 14; }
 	else {
-		_y += ui_text(_x, _y, "The next two weeks. Bright days are fertile, and the last two are best.", u.small, COL_DIM, _w) + 8;
+		_y += ui_text(_x, _y, "The next two weeks. Bright days are fertile, and the last three are best.", u.small, COL_DIM, _w) + 8;
 		var _cell = _w / 14;
 		for (var _i = 0; _i < 14; _i++) {
 			var _left = s.her.ov - (s.day + _i);
@@ -676,7 +685,9 @@ function ui_panel_her(s, _x, _y, _w) {
 			ui_box(_x + (_i * _cell), _y, _cell - 4, 24, _on ? COL_HOT : COL_LIFT);
 			ui_text(_x + (_i * _cell) + ((_cell - 4) / 2), _y + 2, string(s.day + _i), u.small, _on ? COL_DEEP : COL_DIM, 100, fa_center);
 		}
-		_y += 42;
+		_y += 34;
+		if (s.her.ov - 5 > s.day + 13) { _y += ui_text(_x, _y, "Her next fertile days start on day " + string(s.her.ov - 5) + ".", u.small, COL_INK, _w); }
+		_y += 8;
 	}
 	if (s.open) {
 		_y += ui_text(_x, _y, "The arrangement", u.head, COL_INK) + 4;
@@ -704,7 +715,7 @@ function ui_children(s, _x, _y, _w, _all) {
 		var _mine = _sure && _p.by == "you";
 		draw_set_colour(COL_ROSE);
 		draw_circle(_cx, _y + 14, 13, !_is_her);
-		ui_text(_cx, _y + 32, _name, u.small, COL_INK, 300, fa_center);
+		ui_text(_cx, _y + 32, ui_fit(_name, u.small, _step - 6), u.small, COL_INK, 300, fa_center);
 		ui_wire(_cx, _y + 56, _cx, _y + 68, _child ? COL_DIM : COL_LINE);
 		ui_diamond(_cx, _y + 82, 13, _child ? (_mine ? COL_HOT : COL_ROSE) : COL_LINE, _sure);
 		var _whose = "None";
@@ -806,7 +817,7 @@ function ui_draw_ending() {
 			var _k = (_i < 0) ? "you" : global.wsc_rival_ids[_i];
 			if (_e.tally[$ _k] != _n) { continue; }
 			ui_wire(_x, _right, _x + 486, _right, COL_LINE);
-			ui_text(_x, _right + 11, (_i < 0) ? s.name : global.wsc_rivals[$ _k].name, u.bold, COL_INK);
+			ui_text(_x, _right + 11, (_i < 0) ? ui_fit(s.name, u.bold, 150) : global.wsc_rivals[$ _k].name, u.bold, COL_INK);
 			for (var _j = 0; _j < _n; _j++) { ui_diamond(_x + 170 + (_j * 28), _right + 23, 10, (_i < 0) ? COL_HOT : COL_ROSE, true); }
 			ui_text(_x + 486, _right + 12, (_n == 0) ? "no children" : ((_n == 1) ? "one child" : string(_n) + " children"), u.small, COL_DIM, 300, fa_right);
 			_right += 46;

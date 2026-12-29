@@ -6,7 +6,8 @@
 // ----- Random numbers, kept in the save so that a run can be repeated -----
 /// @desc A number from 0 up to 1.
 function wsc_rnd(s) {
-	s.rng = (s.rng * 16807) % 2147483647;
+	// real(), because a loaded number may be a 64-bit integer, which divides differently
+	s.rng = (real(s.rng) * 16807) % 2147483647;
 	return (s.rng - 1) / 2147483646;
 }
 function wsc_pick(s, _array) {
@@ -157,6 +158,14 @@ function wsc_fertile(s, w) {
 }
 function wsc_weekday(s) { return (s.day - 1) % 7; }
 function wsc_is_workday(s) { return wsc_weekday(s) < 5; }
+/// @desc The hottest rival who is in town, or the hottest of all if none is.
+function wsc_top_present(s) {
+	var _order = wsc_rivals_by_heat(s);
+	for (var _i = 0; _i < array_length(_order); _i++) {
+		if (wsc_available(s, _order[_i])) { return _order[_i]; }
+	}
+	return _order[0];
+}
 /// @desc The hottest rival you know about, or "".
 function wsc_confrontable(s) {
 	var _order = wsc_rivals_by_heat(s);
@@ -414,11 +423,12 @@ function wsc_actions(s) {
 	var _out = [];
 	if (s.over || array_length(s.queue) > 0) { return _out; }
 	for (var _i = 0; _i < array_length(global.wsc_action_ids); _i++) {
-		var _a = global.wsc_actions[$ global.wsc_action_ids[_i]];
+		var _a = global.wsc_action_list[$ global.wsc_action_ids[_i]];
 		if (!array_contains(_a.phases, s.phase)) { continue; }
 		if (!_a.cond(s)) { continue; }
 		var _label = _a.label;
 		var _hint = _a.hint;
+		if (_a.name == "love" && s.her.preg.known) { _hint = "Be close to her"; }
 		var _why = "";
 		if (_a.side != "" && s.women[$ _a.side].on) {
 			_label = "Spend the " + string_lower(global.wsc_phases[s.phase]) + " with " + global.wsc_side[$ _a.side].name;
@@ -440,7 +450,7 @@ function wsc_act(s, _name) {
 	}
 	if (!_ok) { return false; }
 
-	var _a = global.wsc_actions[$ _name];
+	var _a = global.wsc_action_list[$ _name];
 	s.energy -= _a.cost;
 	s.money -= _a.money;
 	s.last_id = "";
@@ -468,7 +478,7 @@ function wsc_skip_day(s) {
 function wsc_scene(s) {
 	var _q = s.queue[0];
 	var _d = global.wsc_scenes[$ _q.scene];
-	var _lines = (array_length(_q.lines) > 0) ? _q.lines : _d.text;
+	var _lines = (array_length(_q.lines) > 0) ? _q.lines : (_d[$ "text"] ?? []);
 	var _out = { name: _q.scene, arg: _q.arg, title: wsc_say(s, _d.title, _q.arg), text: [], choices: [] };
 	for (var _i = 0; _i < array_length(_lines); _i++) {
 		array_push(_out.text, wsc_say(s, _lines[_i], _q.arg));
@@ -547,17 +557,18 @@ function wsc_night(s) {
 	if (s.boost > 0) { s.boost -= 1; }
 	if (s.vitamins > 0) { s.vitamins -= 1; }
 
+	// News first. On the last night it is left for the ending to tell.
+	var _preg = s.her.preg;
+	if (_preg.by != "" && !_preg.known && s.day >= _preg.day + 14 && s.day < s.days) {
+		_preg.known = true;
+		if (s.gone != "") { wsc_report(s, "{her} rings you. She wants you to hear it from her: she is pregnant."); }
+		else { wsc_push(s, "positive"); }
+	}
 	// She may have had enough
 	if (s.gone == "" && array_length(s.queue) == 0) {
 		var _heat = s.rivals[$ wsc_top_rival(s)].heat;
 		if (s.bond < 14 && wsc_rnd(s) < 0.1) { wsc_push(s, "leaves"); }
 		else if (_heat >= 82 && s.bond < 34 && !s.open && wsc_rnd(s) < 0.06) { wsc_push(s, "leaves"); }
-	}
-	var _preg = s.her.preg;
-	if (_preg.by != "" && !_preg.known && s.day >= _preg.day + 14) {
-		_preg.known = true;
-		if (s.gone != "") { wsc_report(s, "{her} rings you. She wants you to hear it from her: she is pregnant."); }
-		else { wsc_push(s, "positive"); }
 	}
 	if (wsc_weekday(s) == 6) { wsc_pay_rent(s); }
 	if (s.gone == "" && !s.open && array_length(s.queue) == 0) { wsc_maybe_clue(s); }
@@ -627,12 +638,13 @@ function wsc_maybe_event(s) {
 		var _on = _d[$ "day"] ?? -1;
 		var _from_end = _d[$ "from_end"] ?? -1;
 		if (_from_end >= 0) { _on = s.days - _from_end; }
-		if (_on == s.day && _dated == "") { _dated = _name; }
-		if (_d[$ "is_random"] ?? false) {
-			var _when = _d[$ "when_ok"];
-			if (is_undefined(_when)) { array_push(_pool, _name); }
-			else if (_when(s)) { array_push(_pool, _name); }
+		var _when = _d[$ "when_ok"];
+		if (!is_undefined(_when)) {
+			if (!_when(s)) { continue; }
 		}
+		// A dated scene waits up to four days if something else was in the way
+		if (_on >= 0 && s.day >= _on && s.day <= _on + 4 && _dated == "") { _dated = _name; }
+		if (_d[$ "is_random"] ?? false) { array_push(_pool, _name); }
 	}
 	var _pick = _dated;
 	if (_pick == "" && array_length(_pool) > 0 && wsc_rnd(s) < 0.24) { _pick = wsc_pick(s, _pool); }
@@ -712,11 +724,12 @@ function wsc_load() {
 	if (_f < 0) { return undefined; }
 	var _t = file_text_read_string(_f);
 	file_text_close(_f);
+	var _found = undefined;
 	try {
 		var _s = json_parse(_t);
-		if (is_struct(_s) && struct_exists(_s, "v") && _s.v == 1) { return _s; }
+		if (is_struct(_s) && struct_exists(_s, "v") && _s.v == 1) { _found = _s; }
 	} catch (_error) {
 		show_debug_message("Save could not be read: " + string(_error));
 	}
-	return undefined;
+	return _found;
 }

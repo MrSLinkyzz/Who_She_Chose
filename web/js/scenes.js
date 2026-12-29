@@ -249,7 +249,7 @@
   E('tidy', { title: 'A day with nothing in it', when: s => !s.gone,
     text: ['Rain. No plans. {her} is on the floor in your old jumper, sorting a drawer that has not been opened since you moved in.'],
     choices: [
-      { label: 'Get down on the floor with her', text: 'You find the tickets from your first film, a foreign coin, and a photo of the two of you looking about twelve and very pleased with yourselves. You were twenty-eight.', fx: { bond: 7 } },
+      { label: 'Get down on the floor with her', text: 'You find the tickets from your first film, a foreign coin, and a photo of the two of you at the harbour, sunburnt and very pleased with yourselves.', fx: { bond: 7 } },
       { label: 'Use the quiet to work', text: 'You get ahead for once. When you look up it is dark, and she has put a plate beside you without saying so.', fx: { money: 80, status: 2, bond: -1 } }
     ] });
   E('nursery', { title: 'The small room', when: s => !s.gone,

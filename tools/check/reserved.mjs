@@ -6,6 +6,10 @@ const taken = new Map([...spec.matchAll(/<(Function|Variable|Constant)\b[^>]*?\s
 for (const w of 'self other all noone global begin end mod div and or xor not exit with repeat until switch case default enum constructor static function new delete'.split(' ')) taken.set(w, 'Keyword');
 if (!taken.has('x')) throw Error('the list of reserved names did not load');
 let count = 0;
+// A script function is itself a global, so global.name must never match a function's name.
+const sources = fs.readdirSync('../../scripts').map(d => [d, fs.readFileSync(`../../scripts/${d}/${d}.gml`, 'utf8')]);
+const functions = new Set(sources.flatMap(([, t]) => [...t.matchAll(/^function (\w+)/gm)].map(m => m[1])));
+for (const [d, t] of sources) for (const m of t.matchAll(/global\.(\w+)/g)) if (functions.has(m[1])) { count++; console.log(`${d}:${t.slice(0, m.index).split('\n').length} global.${m[1]} is also a function`); }
 for (const dir of fs.readdirSync('../../scripts')) {
   const file = `../../scripts/${dir}/${dir}.gml`, text = fs.readFileSync(file, 'utf8');
   const check = (id, what) => { if (id && taken.has(id.name)) { count++; console.log(`${dir}:${text.slice(0, id.start).split('\n').length} ${what} "${id.name}" is a GameMaker ${taken.get(id.name)}`); } };

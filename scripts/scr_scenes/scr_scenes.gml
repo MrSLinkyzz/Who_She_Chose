@@ -165,7 +165,7 @@ wsc_add_scene("invite", {
 			label: "Nobody. Stay in with me",
 			text: "She puts the phone face down on the table. \"Good answer,\" she says.",
 			fx: { bond: 3 },
-			run: function(s) { s.plan[2] = { place: "home", said: "Home", r: "", secret: false, invited: false, kind: "" }; }
+			run: function(s) { s.plan[2] = { place: "home", said: "Home", r: "", secret: false, invited: true, kind: "" }; }
 		}
 	]
 });
@@ -189,8 +189,7 @@ wsc_add_scene("give_way", {
 		},
 		{
 			label: "Keep it to yourself",
-			text: "You say you were thinking about dinner.",
-			fx: { taste: 3 }
+			text: "You say you were thinking about dinner."
 		}
 	]
 });
@@ -211,6 +210,7 @@ wsc_add_scene("offer_tess", {
 		},
 		{
 			label: "Say you need to ask {her} first",
+			cond: function(s) { return s.gone == ""; },
 			text: "",
 			run: function(s) {
 				if ((s.trust + s.bond) >= 105 || s.open) {
@@ -246,8 +246,14 @@ wsc_add_scene("offer_noor", {
 		},
 		{
 			label: "\"Polite. And taken.\"",
+			cond: function(s) { return s.gone == ""; },
 			text: "\"Shame.\" She unlocks the door again, still smiling. \"I'm here every night.\"",
 			fx: { bond: 2 }
+		},
+		{
+			label: "\"Polite. And not ready.\"",
+			cond: function(s) { return s.gone != ""; },
+			text: "\"Fair enough.\" She unlocks the door again and squeezes your arm. \"I'm here every night.\""
 		}
 	]
 });
@@ -380,6 +386,7 @@ wsc_add_scene("result", {
 wsc_add_scene("gala", {
 	title: "The company dinner",
 	day: 11,
+	when_ok: function(s) { return wsc_available(s, "victor"); },
 	text: [
 		"Victor's firm holds its dinner in the old customs house. {her} wears the green dress. There is a card with your name on it at a table near the kitchens, and a card with hers beside Victor's."
 	],
@@ -438,6 +445,7 @@ wsc_add_scene("barbecue", {
 		},
 		{
 			label: "Take on Dorian at arm wrestling",
+			cond: function(s) { return wsc_available(s, "dorian"); },
 			check: { trait: "body", dc: 68 },
 			ok: {
 				text: "It takes four minutes and something goes in your shoulder. It is worth it for the noise {her} makes.",
@@ -452,7 +460,7 @@ wsc_add_scene("barbecue", {
 			label: "Sit back and see who she drifts towards",
 			text: "",
 			run: function(s) {
-				var r = wsc_top_rival(s);
+				var r = wsc_top_present(s);
 				wsc_learn(s, r);
 				wsc_fx(s, { taste: 7 });
 				wsc_add_heat(s, r, 4);
@@ -484,6 +492,7 @@ wsc_add_scene("question", {
 		},
 		{
 			label: "\"Nothing. I think I'm happy for it to end with me.\"",
+			cond: function(s) { return !s.her.preg.known; },
 			text: "It is the first time you have said it out loud. The sky does not fall. In the hall, nobody's expression changes.",
 			fx: { trust: 8, bond: -6 },
 			run: function(s) {
@@ -794,7 +803,7 @@ wsc_add_scene("tidy", {
 	choices: [
 		{
 			label: "Get down on the floor with her",
-			text: "You find the tickets from your first film, a foreign coin, and a photo of the two of you looking about twelve and very pleased with yourselves. You were twenty-eight.",
+			text: "You find the tickets from your first film, a foreign coin, and a photo of the two of you at the harbour, sunburnt and very pleased with yourselves.",
 			fx: { bond: 7 }
 		},
 		{

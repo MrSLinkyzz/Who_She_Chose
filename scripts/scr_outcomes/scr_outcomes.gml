@@ -92,6 +92,7 @@ function wsc_fx_leave(s) {
 	s.goneSince = s.day;
 	s.open = false;
 	s.terms = "";
+	s.yielded = "";
 	wsc_learn(s, r);
 	wsc_make_plan(s);
 }

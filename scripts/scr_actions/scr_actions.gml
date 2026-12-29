@@ -5,7 +5,7 @@
 //            run (returns the text to show, or "" if it opened a scene),
 //            free (takes no time), odds (chance shown in the hint), side (time with a side character)
 
-global.wsc_actions = {};
+global.wsc_action_list = {};
 global.wsc_action_ids = [];
 
 /// @desc Adds an action to the game, filling in whatever the options leave out.
@@ -20,7 +20,7 @@ function wsc_add_action(_name, _place, _label, _hint, _options) {
 		_action[$ _keys[_i]] = _options[$ _keys[_i]];
 	}
 	_action.has_odds = struct_exists(_options, "odds");
-	global.wsc_actions[$ _name] = _action;
+	global.wsc_action_list[$ _name] = _action;
 	array_push(global.wsc_action_ids, _name);
 }
 function wsc_always(s) { return true; }
@@ -41,6 +41,7 @@ wsc_add_action("love", "home", "Take her to bed", "Your chance at an heir", {
 				"She kisses you like somebody closing a book at a good place to stop. \"Tomorrow,\" she says."
 			]);
 		}
+		s.flags.content = false;
 		if (s.her.preg.by == "") { array_push(s.her.encounters, { by: "you", day: s.day, v: wsc_virility(s) }); }
 		s.lastLove = s.day;
 		wsc_fx(s, { bond: 3 });
@@ -147,6 +148,7 @@ wsc_add_action("confront", "home", "Ask her about someone", "Have it out, or let
 	cond: function(s) { return ((wsc_her_home(s) && !s.open) && (wsc_confrontable(s) != "")); },
 	run: function(s) {
 		var r = wsc_confrontable(s);
+		s.lastTouch = s.day;
 		wsc_push(s, "confront", r);
 		return "";
 	}
@@ -315,7 +317,7 @@ wsc_add_action("ines", "cafe", "Coffee with Ines", "She likes status, and knows 
 wsc_add_action("gossip", "cafe", "Ask Ines what she knows", "She may tell you about a rival", {
 	cost: 6,
 	phases: [1],
-	cond: function(s) { return (s.women.ines.bond >= 28 && !s.open); },
+	cond: function(s) { return (s.women.ines.bond >= 28 && !s.open && s.gone == ""); },
 	run: function(s) {
 		var r = wsc_top_rival(s);
 		var _x = s.rivals[$ r];
@@ -351,8 +353,8 @@ wsc_add_action("gift", "market", "Buy her something", "It has to be the right th
 	cost: 6,
 	money: 45,
 	phases: [0, 1],
+	cond: function(s) { return s.gone == ""; },
 	run: function(s) {
-		if (s.gone != "") { return "You choose something, and then remember, and carry it about all afternoon."; }
 		wsc_fx(s, { bond: 3 + (s.you.care / 18) });
 		s.lastTouch = s.day;
 		return (s.you.care >= 55 ? "You find the exact edition she lost in the move. She sits down on the stairs to hold it." : "It is a nice scarf. \"It's nice,\" says {her}.");
@@ -400,7 +402,7 @@ wsc_add_action("test", "market", "Order a paternity test", "Find out for certain
 	cost: 4,
 	money: 150,
 	phases: [0, 1],
-	cond: function(s) { return (((s.her.preg.by != "") && s.her.preg.known) && !s.her.preg.tested); },
+	cond: function(s) { return (((s.her.preg.by != "") && s.her.preg.known) && !s.her.preg.tested && s.gone == ""); },
 	run: function(s) {
 		var p = s.her.preg;
 		p.tested = true;
@@ -416,7 +418,7 @@ wsc_add_action("tess", "nextdoor", "Help Tess in the workshop", "She likes care"
 wsc_add_action("tip", "work", "Report Victor to his board", "You need to know something first", {
 	cost: 10,
 	phases: [0, 1],
-	cond: function(s) { return ((wsc_is_workday(s) && wsc_available(s, "victor")) && s.rivals.victor.known >= 1); },
+	cond: function(s) { return ((wsc_is_workday(s) && wsc_available(s, "victor")) && s.rivals.victor.known >= 1 && s.gone == ""); },
 	run: function(s) {
 		if (wsc_rnd(s) < 0.62) {
 			wsc_fx(s, { deter: { victor: 13 } });
