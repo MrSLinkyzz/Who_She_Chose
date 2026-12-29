@@ -1,0 +1,7 @@
+{
+  "name": "gml-check",
+  "private": true,
+  "type": "module",
+  "scripts": { "check": "node diagnose.mjs && node sim.mjs 25" },
+  "dependencies": { "@bscotch/gamemaker-project": "1.6.0", "@bscotch/gml-parser": "3.3.2", "@bscotch/gml-syntax": "1.1.1" }
+}

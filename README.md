@@ -1,10 +1,12 @@
 # Who She Chose
 
-A text-first management game about natural selection. You are the last of your family line, the woman you live with wants a child this summer, and four other men have noticed her. **For adults only.** Every character is an adult, everyone makes their own choices, and nothing is described graphically.
+A text-first management game about natural selection, made in GameMaker. You are the last of your family line, the woman you live with wants a child this summer, and four other men have noticed her. **For adults only.** Every character is an adult, everyone makes their own choices, and nothing is described graphically.
 
 ## Play
 
-Open `index.html` in a browser. There is nothing to install or build. The game saves itself in that browser. (`npm start` serves it at http://localhost:8080 if you prefer.)
+Open `Who_She_Chose.yyp` in GameMaker and press Run (F5).
+
+Mouse to click and scroll, number keys to answer a scene, Page Up and Page Down to scroll, F11 for full screen. The game saves itself after every move.
 
 ## How it works
 
@@ -12,18 +14,22 @@ Open `index.html` in a browser. There is nothing to install or build. The game s
 - What she is drawn to (body, charm, status, care) is dealt fresh every game. Talk with her to find out.
 - Conception is decided on ovulation day. Everyone who was with her in the five days before competes on timing, fertility and how much she wants him.
 - She tells you her plans each day. Once she is close to a rival, some of them are lies. Follow her, look at her phone or ask Ines.
-- Watching raises its own stat, which opens an arrangement with terms, inviting rivals, and giving up your chance on purpose. It also gives you a short fertility boost, so watching can be a strategy.
+- Watching raises its own stat, which opens an arrangement with terms, inviting rivals, and giving up your chance on purpose. It also gives you a short fertility boost.
 - Three side characters offer other ways to have an heir, at some risk.
 - There are 13 endings, and doing nothing leads to some of them.
 
-## Files
+## Where things are
 
-| Path | What it holds |
+| Asset | What it holds |
 | --- | --- |
-| `js/data.js` | Cast, places, weekly schedule, what you see when spying |
-| `js/scenes.js` | Events and their choices. Most new content goes here |
-| `js/engine.js` | Rules, actions, endings. No page code |
-| `js/ui.js`, `css/style.css` | The screen |
-| `media/manifest.js` | Optional pictures, empty for now. See `docs/MEDIA.md` |
+| `scr_data` | Cast, places, weekly schedule, difficulty, what you see when spying, endings |
+| `scr_scenes` | Events and their choices. Most new content goes here |
+| `scr_actions` | What you can do with each part of the day |
+| `scr_outcomes` | Results of watching, confronting and so on |
+| `scr_engine` | The rules: heat, conception, time, saving |
+| `scr_ui` | Drawing and input |
+| `obj_game` | Runs the game. It is the only object, and sits in `Room1` |
 
-`npm test` runs the tests. `npm run balance` plays thousands of games with simple bots and prints how they ended.
+Pictures are optional. See `docs/IMAGES.md`.
+
+`web/` holds the first prototype, which runs in a browser. It is no longer developed. `tools/check` checks the GML and plays simulated games without GameMaker: `npm install`, then `npm run check`.
