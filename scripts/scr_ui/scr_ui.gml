@@ -134,6 +134,7 @@ function ui_move(u) {
 	u.sheet_in = lerp(u.sheet_in, (u.sheet != "") ? 1 : 0, 0.25);
 	u.menu_in = lerp(u.menu_in, (u.menu != "") ? 1 : 0, 0.3);
 	u.town_in = min(1, u.town_in + 0.03);
+	ui_phone_wait(u);
 	// What happened waits behind the phone
 	if (u.menu != "phone") {
 		u.typed = min(string_length(u.page_text), u.typed + 2.5);

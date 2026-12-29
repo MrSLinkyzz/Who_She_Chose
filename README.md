@@ -39,6 +39,7 @@ Click a place on the town map to see what you can do there. Click, Space or Ente
 | `scr_ui_phone` | The phone: home screen, messages, store |
 | `scr_ui_kit` | Panels, buttons, text, icons |
 | `Sprites/Interface` | The town, the portraits, the icons and the panel shapes |
+| `Sounds` | The phone alert and the message sound. `tools/sound/make.py` makes them |
 | `obj_game` | Runs the game. It is the only object, and sits in `Room1` |
 
 You can add your own pictures for people and scenes. See `docs/IMAGES.md`. The look of the game is described in `docs/ART_STYLE.md`, and `tools/art` draws it. Credits are in `docs/CREDITS.md`.

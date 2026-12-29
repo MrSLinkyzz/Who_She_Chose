@@ -1,7 +1,7 @@
 // Plays whole games of the GameMaker version with simple bots, without GameMaker.
 // Usage: node sim.mjs [games per bot] [upgrade level of every trait and Watching, 0 to 5]
 import {compile,natives} from './emu.mjs';import fs from 'fs';
-const spec=fs.readFileSync('node_modules/@bscotch/gml-parser/assets/GmlSpec.xml','utf8');const nat=new Set([...spec.matchAll(/<(?:Function|Variable|Constant)[^>]*? ?Name="(\w+)"/g)].map(m=>m[1]));for(const d of fs.readdirSync('../../sprites'))nat.add(d);
+const spec=fs.readFileSync('node_modules/@bscotch/gml-parser/assets/GmlSpec.xml','utf8');const nat=new Set([...spec.matchAll(/<(?:Function|Variable|Constant)[^>]*? ?Name="(\w+)"/g)].map(m=>m[1]));for(const k of['sprites','sounds'])for(const d of fs.readdirSync('../../'+k))nat.add(d);
 const R='../../';const src=['scr_actions','scr_data','scr_engine','scr_outcomes','scr_phone','scr_scenes','scr_store','scr_texts','scr_ui','scr_ui_kit','scr_ui_menus','scr_ui_phone','scr_ui_screens','scr_upgrades'].map(n=>[n,fs.readFileSync(R+'scripts/'+n+'/'+n+'.gml','utf8')]);src.push(['obj_create','ui_start();'],['obj_step','ui_step();'],['obj_draw','ui_draw();']);
 const c=compile(src,nat);if(c.errs.length){console.log(c.errs.slice(0,30));process.exit(1);}
 fs.writeFileSync('game.js','globalThis.GMRUN=function(N){'+natives+'\n'+c.code+'}');console.log('native calls used:',c.used.join(' '));

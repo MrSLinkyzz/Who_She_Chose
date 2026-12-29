@@ -12,9 +12,11 @@ global.ui_apps = [
 
 function ui_new_phone() {
 	return {
-		app: "home", who: "her", back: 0, wait: 0, category: "all", page: 0, note: "",
+		app: "home", who: "her", back: 0, category: "all", page: 0, note: "",
 		// whose new text the phone is about to open, and whether it opened without being asked
-		ringing: "", by_itself: false
+		ringing: "", by_itself: false,
+		// a text that is being typed: by whom, for how much longer, and whether you have heard about it already
+		typing: "", wait: 0, told: false
 	};
 }
 /// @desc What a click on the phone does. Returns false if the click was not for the phone.
@@ -31,7 +33,6 @@ function ui_phone_clicked(u, _kind, _arg) {
 			p.app = "chat";
 			p.who = _arg;
 			p.back = 0;
-			p.wait = 0;
 			if (u.s.phone.people[$ _arg].unread > 0) {
 				u.s.phone.people[$ _arg].unread = 0;
 				wsc_save(u.s);
@@ -45,11 +46,12 @@ function ui_phone_clicked(u, _kind, _arg) {
 		case "chat_older": p.back = min(p.back + 1, max(0, array_length(u.s.phone.people[$ p.who].chat) - 1)); return true;
 		case "chat_newer": p.back = max(0, p.back - 1); return true;
 		case "send":
+			ui_phone_land(u);
 			var _before = ui_snapshot(u.s);
 			if (!wsc_text_send(u.s, p.who, _arg)) { return true; }
 			ui_float_changes(u, _before, ui_snapshot(u.s));
 			p.back = 0;
-			p.wait = UI_TALK_WAIT;
+			ui_phone_type(p, p.who, UI_TALK_WAIT, false);
 			wsc_save(u.s);
 			return true;
 		case "shop_category": p.category = _arg; p.page = 0; p.note = ""; return true;
@@ -62,14 +64,39 @@ function ui_phone_clicked(u, _kind, _arg) {
 	}
 	return false;
 }
+// Nobody answers at once. The reply is in the chat already, and is hidden until it lands.
+function ui_phone_type(p, _who, _wait, _told) {
+	p.typing = _who;
+	p.wait = _wait;
+	p.told = _told;
+}
+function ui_phone_typing(p, _who) { return p.wait > 0 && p.typing == _who; }
+/// @desc Once a step, whether or not the phone is open.
+function ui_phone_wait(u) {
+	if (u.phone.wait <= 0) { return; }
+	if (u.phone.wait > 1) { u.phone.wait -= 1; }
+	else { ui_phone_land(u); }
+}
+/// @desc The text that was being typed arrives, with the sound for where you are looking.
+function ui_phone_land(u) {
+	var p = u.phone;
+	if (p.wait <= 0) { return; }
+	p.wait = 0;
+	if (p.told) { return; }
+	if (u.menu == "phone" && p.app == "chat" && p.who == p.typing) { audio_play_sound(snd_message, 1, false); return; }
+	// You had looked away, so it counts as a new text
+	u.s.phone.people[$ p.typing].unread += 1;
+	u.s.phone.latest = p.typing;
+	wsc_save(u.s);
+	if (!wsc_is_ignored(u.s, p.typing)) { audio_play_sound(snd_phone_alert, 1, false); }
+}
 /// @desc Once a step, while the phone is open.
 function ui_phone_step(u) {
 	var p = u.phone;
-	if (p.wait > 0) { p.wait -= 1; }
 	if (p.app != "chat") { return; }
 	if (mouse_wheel_up()) { ui_phone_clicked(u, "chat_older", ""); }
 	if (mouse_wheel_down()) { ui_phone_clicked(u, "chat_newer", ""); }
-	if (p.wait > 0) { return; }
+	if (ui_phone_typing(p, p.who)) { return; }
 	var _list = wsc_text_options(u.s, p.who).list;
 	for (var _n = 1; _n <= array_length(_list); _n++) {
 		if (keyboard_check_pressed(ord(string(_n)))) { ui_clicked("send", _list[_n - 1].index); return; }
@@ -86,19 +113,24 @@ function ui_phone_count(s) {
 /// @desc After a move: remembers whose text to open, the last to write if there were several.
 function ui_phone_ring(u, _before) {
 	var s = u.s;
+	var _alert = false;
 	for (var _i = 0; _i < array_length(global.wsc_phone_ids); _i++) {
 		var _k = global.wsc_phone_ids[_i];
 		if (s.phone.people[$ _k].unread <= _before[$ _k] || wsc_is_ignored(s, _k)) { continue; }
+		_alert = true;
 		if (u.phone.ringing == "" || _k == s.phone.latest) { u.phone.ringing = _k; }
 	}
+	// One sound, however many wrote
+	if (_alert && !s.over) { audio_play_sound(snd_phone_alert, 1, false); }
 	// It waits until a scene is over
 	if (u.phone.ringing == "" || u.menu != "" || is_struct(u.scene) || s.over) { return; }
 	var _who = u.phone.ringing;
 	u.phone.ringing = "";
+	ui_phone_land(u);
 	ui_open_menu(u, "phone");
 	ui_phone_clicked(u, "chat", _who);
 	u.phone.by_itself = true;
-	u.phone.wait = UI_TALK_WAIT / 2;
+	ui_phone_type(u.phone, _who, UI_TALK_WAIT / 2, true);
 }
 /// @desc A small round number, such as how many texts are unread.
 function ui_badge(_x, _y, _n) {
@@ -204,7 +236,8 @@ function ui_phone_texts(u, s, _x, _y) {
 			ui_face(_k, _x + 50, _ry + 33, 52, _quiet ? 0.6 : 1);
 			ui_label(_x + 86, _ry + 22, _name, u.bold, COL_INK, fa_left, 116);
 			if (array_length(_p.chat) > 0) {
-				var _m = _p.chat[array_length(_p.chat) - 1];
+				// A reply that is still being typed does not show yet
+				var _m = _p.chat[max(0, array_length(_p.chat) - (ui_phone_typing(u.phone, _k) ? 2 : 1))];
 				_last = (_m.me ? "You: " : "") + _m.text;
 				ui_label(_x + 292, _ry + 22, (_m.day == s.day) ? "Today" : "Day " + string(_m.day), u.small, COL_DIM, fa_right);
 			}
@@ -226,7 +259,8 @@ function ui_phone_chat(u, s, _x, _y) {
 
 	// What you can write, from the bottom up
 	var _bottom = _y + 680;
-	if (p.wait <= 0) {
+	var _typing = ui_phone_typing(p, p.who);
+	if (!_typing) {
 		var _o = wsc_text_options(s, p.who);
 		if (array_length(_o.list) == 0) {
 			_bottom -= 40;
@@ -250,7 +284,7 @@ function ui_phone_chat(u, s, _x, _y) {
 	var _top = _y + 98;
 	var _at = _bottom - 10;
 	var _from = array_length(_chat) - 1 - p.back;
-	if (p.wait > 0) {
+	if (_typing) {
 		// The answer is on its way
 		_from = array_length(_chat) - 2;
 		_at -= 38;
@@ -275,7 +309,7 @@ function ui_phone_chat(u, s, _x, _y) {
 		}
 		_i--;
 	}
-	if (_i >= 0 && p.wait <= 0) { ui_button(_x + 222, _y + 40, 84, 40, "Older", "", "chat_older"); }
+	if (_i >= 0 && !_typing) { ui_button(_x + 222, _y + 40, 84, 40, "Older", "", "chat_older"); }
 	if (p.back > 0) { ui_button(_x + 312, _y + 40, 86, 40, "Newer", "", "chat_newer"); }
 }
 

@@ -7,3 +7,4 @@
 *.yyp text eol=lf
 *.json text eol=lf
 *.ttf binary
+*.wav binary
