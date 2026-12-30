@@ -422,7 +422,7 @@ function ui_phone_store(u, s, _x, _y) {
 		ui_panel(_x + 14, _iy, 384, 74, COL_LIFT, 1, 16);
 		ui_panel(_x + 22, _iy + 9, 56, 56, COL_SEA_LOW, 1, 14);
 		ui_icon(_item.icon, _x + 50, _iy + 37, 30, COL_INK);
-		ui_label(_x + 90, _iy + 25, _item.name, u.bold, COL_INK, fa_left, 206);
+		ui_label(_x + 90, _iy + 25, wsc_item_name(s, _item), u.bold, COL_INK, fa_left, 206);
 		ui_label(_x + 90, _iy + 50, _item.note, u.small, COL_DIM, fa_left, 206);
 		if (_why == "") { ui_button(_x + 306, _iy + 14, 82, 42, "$" + string(_item.price), "", "shop_buy", _item.key, "main"); }
 		else {

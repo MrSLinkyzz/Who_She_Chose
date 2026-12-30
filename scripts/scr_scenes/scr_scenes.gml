@@ -579,6 +579,7 @@ wsc_add_scene("offer_noor", {
 			text: "She tastes of limes. \"Slow, then,\" she says, some time later.",
 			run: function(s) {
 				s.women.noor.on = true;
+				wsc_past_kiss(s, s.women.noor);
 				wsc_fx(s, { side: { noor: 5 } });
 			}
 		},

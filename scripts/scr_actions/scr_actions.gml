@@ -42,6 +42,7 @@ wsc_add_action("love", "her", "Take her to bed", "Your chance at an heir", {
 		s.lastTouch = s.day;
 		if (roll > more) {
 			wsc_fx(s, { bond: 1 });
+			wsc_past_kiss(s, s.her);
 			return wsc_pick(s, [
 				"\"Not tonight,\" {her} says, and means it kindly. You read beside her until she falls asleep on your arm.",
 				"She kisses you like somebody closing a book at a good place to stop. \"Tomorrow,\" she says."
@@ -49,6 +50,8 @@ wsc_add_action("love", "her", "Take her to bed", "Your chance at an heir", {
 		}
 		s.flags.content = false;
 		if (s.her.preg.by == "") { array_push(s.her.encounters, { by: "you", day: s.day, v: wsc_virility(s) * (s.trying ? 1 : 0.06) }); }
+		// Until you are trying for a child, you are careful
+		wsc_past_sex(s, s.her, "you", s.trying || s.her.preg.known);
 		s.lastLove = s.day;
 		wsc_fx(s, { bond: 3 });
 		if (roll > p) {
@@ -196,6 +199,7 @@ wsc_add_action("date", "her", "Take her out", "A big night, if you can pay", {
 				"You find a bar with a terrible band. {her} dances with a retired postman, and then with you. The postman was better. She stays with you."
 			]);
 		}
+		wsc_past_kiss(s, s.her);
 		return wsc_pick(s, [
 			"You take her to the place on the pier and she has two desserts. Walking back, she puts her cold hand in your pocket and leaves it there.",
 			"You get lost on purpose and find a bar with a terrible band. {her} dances with a retired postman. She keeps looking to see if you are looking."

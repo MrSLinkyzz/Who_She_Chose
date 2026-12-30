@@ -18,17 +18,17 @@ function ui_draw_menu(u) {
 	ui_hit(113, _y, 1140, 660, "nothing");
 	u.over_button = !point_in_rectangle(u.mx, u.my, 113, _y, 1253, _y + 660);
 	ui_card(113, _y, 1140, 660);
-	var _tabs = ["her", "rivals", "others", "you", "journal"];
-	var _icons = ["heart", "swords", "users", "user", "book-open"];
-	var _names = [s.her_name, "Rivals", "Others", "You", "Journal"];
-	for (var _i = 0; _i < 5; _i++) {
-		var _x = 133 + (_i * 202);
+	var _tabs = ["her", "rivals", "others", "you", "journal", "records"];
+	var _icons = ["heart", "swords", "users", "user", "book-open", "file-warning"];
+	var _names = [s.her_name, "Rivals", "Others", "You", "Journal", "Records"];
+	for (var _i = 0; _i < 6; _i++) {
+		var _x = 133 + (_i * 173);
 		var _on = u.menu == _tabs[_i];
-		var _over = ui_hit(_x, _y + 16, 194, 48, "tab", _tabs[_i]) > 0;
-		ui_panel(_x, _y + 16, 194, 48, _on ? COL_HOT : (_over ? COL_OVER : COL_LIFT), 1, 16);
-		var _lw = min(ui_width(_names[_i], u.bold), 130);
-		ui_icon(_icons[_i], _x + 97 - (_lw / 2) - 6, _y + 40, 22, _on ? COL_DEEP : COL_INK);
-		ui_label(_x + 113 - (_lw / 2), _y + 40, _names[_i], u.bold, _on ? COL_DEEP : COL_INK, fa_left, 130);
+		var _over = ui_hit(_x, _y + 16, 165, 48, "tab", _tabs[_i]) > 0;
+		ui_panel(_x, _y + 16, 165, 48, _on ? COL_HOT : (_over ? COL_OVER : COL_LIFT), 1, 16);
+		var _lw = min(ui_width(_names[_i], u.bold), 104);
+		ui_icon(_icons[_i], _x + 82 - (_lw / 2) - 6, _y + 40, 22, _on ? COL_DEEP : COL_INK);
+		ui_label(_x + 98 - (_lw / 2), _y + 40, _names[_i], u.bold, _on ? COL_DEEP : COL_INK, fa_left, 104);
 	}
 	ui_button(1185, _y + 16, 48, 44, "", "x", "menu_close", "", "dark");
 	switch (u.menu) {
@@ -37,6 +37,7 @@ function ui_draw_menu(u) {
 		case "others": ui_menu_others(u, s, _y + 84); break;
 		case "you": ui_menu_you(u, s, _y + 84); break;
 		case "journal": ui_menu_journal(u, _y + 84); break;
+		case "records": ui_menu_records(u, s, _y + 84); break;
 	}
 }
 
@@ -181,6 +182,51 @@ function ui_menu_others(u, s, _y) {
 		ui_label(_mid, _y + 463, _line, u.bold, _mine ? COL_DEEP : COL_INK, fa_center, 290);
 	}
 	ui_label(683, _y + 538, "Other ways a line can go on.", u.small, COL_DIM, fa_center);
+}
+
+// ----- Records: what the gadgets from the store show -----
+function ui_menu_records(u, s, _y) {
+	for (var _i = 0; _i < array_length(global.wsc_girl_ids); _i++) {
+		var _k = global.wsc_girl_ids[_i];
+		var w = wsc_girl(s, _k);
+		var _x = 133 + (_i * 278);
+		var _mid = _x + 133;
+		ui_panel(_x, _y, 266, 556, COL_DEEP, 1, 18);
+		ui_face(_k, _x + 56, _y + 54, 80);
+		ui_label(_x + 110, _y + 54, wsc_person_name(s, _k), u.head, COL_INK, fa_left, 144);
+
+		// The history reader
+		ui_panel(_x + 12, _y + 106, 242, 282, COL_BG, 1, 14);
+		ui_label(_x + 28, _y + 128, "Sexual history", u.bold, COL_INK);
+		if (wsc_has_reader(s, _k)) {
+			for (var _j = 0; _j < array_length(global.wsc_past_rows); _j++) {
+				var _row = global.wsc_past_rows[_j];
+				ui_label(_x + 28, _y + 160 + (_j * 27), _row.name, u.small, COL_DIM);
+				ui_label(_x + 238, _y + 160 + (_j * 27), string(w.past[$ _row.key]), u.bold, COL_INK, fa_right);
+			}
+			var _virgin = w.past.first == "";
+			ui_label(_x + 28, _y + 330, "Virgin", u.small, COL_DIM);
+			ui_label(_x + 238, _y + 330, _virgin ? "Yes" : "No", u.bold, _virgin ? COL_HOT : COL_ROSE, fa_right);
+			ui_label(_x + 28, _y + 360, wsc_past_first(w.past), u.small, COL_INK, fa_left, 214);
+		}
+		else { ui_record_locked(u, _mid, _y + 230, "history reader"); }
+
+		// The baby scanner
+		ui_panel(_x + 12, _y + 398, 242, 146, COL_BG, 1, 14);
+		ui_label(_x + 28, _y + 420, "Pregnancy", u.bold, COL_INK);
+		if (!wsc_has_scanner(s, _k)) { ui_record_locked(u, _mid, _y + 462, "baby scanner"); }
+		else if (w.preg.by == "") { ui_label(_x + 28, _y + 456, "Not pregnant", u.body, COL_DIM); }
+		else {
+			ui_label(_x + 28, _y + 454, "Pregnant", u.body, COL_HOT);
+			ui_icon("baby", _x + 226, _y + 452, 26, COL_HOT);
+			ui_label(_x + 28, _y + 486, (w.preg.by == "you") ? "You are the father" : "The father is " + wsc_past_name(w.preg.by), u.small, COL_INK, fa_left, 214);
+			ui_label(_x + 28, _y + 514, wsc_scan_age(s, w.preg), u.small, COL_INK, fa_left, 214);
+		}
+	}
+}
+function ui_record_locked(u, _mid, _y, _gadget) {
+	ui_icon("lock", _mid, _y, 34, COL_LINE);
+	ui_text(_mid, _y + 28, "Buy her " + _gadget + " at Limpopo", u.small, COL_DIM, 200, fa_center);
 }
 
 // ----- You -----

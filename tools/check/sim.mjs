@@ -2,7 +2,7 @@
 // Usage: node sim.mjs [games per bot] [upgrade level of every trait and Watching, 0 to 5]
 import {compile,natives} from './emu.mjs';import fs from 'fs';
 const spec=fs.readFileSync('node_modules/@bscotch/gml-parser/assets/GmlSpec.xml','utf8');const nat=new Set([...spec.matchAll(/<(?:Function|Variable|Constant)[^>]*? ?Name="(\w+)"/g)].map(m=>m[1]));for(const k of['sprites','sounds'])for(const d of fs.readdirSync('../../'+k))nat.add(d);
-const R='../../';const src=['scr_actions','scr_data','scr_engine','scr_her_texts','scr_outcomes','scr_phone','scr_scenes','scr_store','scr_texts','scr_ui','scr_ui_kit','scr_ui_menus','scr_ui_phone','scr_ui_screens','scr_upgrades'].map(n=>[n,fs.readFileSync(R+'scripts/'+n+'/'+n+'.gml','utf8')]);src.push(['obj_create','ui_start();'],['obj_step','ui_step();'],['obj_draw','ui_draw();']);
+const R='../../';const src=['scr_actions','scr_data','scr_engine','scr_her_texts','scr_history','scr_outcomes','scr_phone','scr_scenes','scr_store','scr_texts','scr_ui','scr_ui_kit','scr_ui_menus','scr_ui_phone','scr_ui_screens','scr_upgrades'].map(n=>[n,fs.readFileSync(R+'scripts/'+n+'/'+n+'.gml','utf8')]);src.push(['obj_create','ui_start();'],['obj_step','ui_step();'],['obj_draw','ui_draw();']);
 const c=compile(src,nat);if(c.errs.length){console.log(c.errs.slice(0,30));process.exit(1);}
 fs.writeFileSync('game.js','globalThis.GMRUN=function(N){'+natives+'\n'+c.code+'}');console.log('native calls used:',c.used.join(' '));
 (0,eval)(fs.readFileSync('game.js','utf8'));
@@ -30,6 +30,7 @@ function play(b,days,pressure,start=born()){let s=F.wsc_new_game({you:'Adam',lin
  while(!s.over){if(++n>5000)throw Error('stuck');if(s.queue.length){const c=F.wsc_scene(s);seenS.add(c.name);if(/\{\w+\}|undefined|NaN/.test(JSON.stringify(c)))throw Error(JSON.stringify(c));if(!c.choices.length)throw Error('dead scene');const i=b.ch(s);seenC.add(c.name+i);if(!F.wsc_choose(s,i))throw Error('choice')}else{if(b===bots.random||b.phone)texting(s);const a=b.act(s);seenA.add(a);if(!F.wsc_act(s,a))throw Error('act '+a);}
   if(s.stage===1&&!dd)dd=s.day;if(s.stage===2&&!dm)dm=s.day;
   for(const v of[s.bond,s.trust,s.taste,s.energy,s.suspicion,...Object.values(s.you),...Object.values(s.rivals).flatMap(x=>[x.heat,x.pal])])if(!(v>=0&&v<=100))throw Error('range');if(s.money<0)throw Error('money');if(/\{\w+\}|undefined|NaN/.test(s.last_text))throw Error(s.last_text);
+  for(const w of G.wsc_girl_ids){const p=F.wsc_girl(s,w).past;if(p.inside>p.sex||(p.first==='')!==(p.sex===0)||Object.values(p).some(v=>v!==v||v<0))throw Error('past '+w+JSON.stringify(p));if(F.wsc_girl(s,w).preg.by!==''&&!p.inside&&F.wsc_girl(s,w).preg.by!=='you')throw Error('pregnant without sex '+w);good(F.wsc_past_first(p));good(F.wsc_scan_age(s,F.wsc_girl(s,w).preg))}
   if(n%40===0){F.wsc_save(s);s=F.wsc_load();}}
  if(s.day!==days)throw Error('day');s.dd=dd;s.dm=dm;return s;}
 // Every text must read well, and the store must sell and deliver

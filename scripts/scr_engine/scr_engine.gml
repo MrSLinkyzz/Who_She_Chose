@@ -103,6 +103,7 @@ function wsc_new_game(_o) {
 			heat: wsc_between(s, 4, 14), known: 0, deter: 0, pal: global.wsc_rivals[$ _r].pal
 		};
 	}
+	wsc_add_pasts(s);
 	// Jonah has been your friend for years
 	s.phone.people[$ "jonah"].number = true;
 	wsc_make_plan(s);
@@ -419,7 +420,8 @@ function wsc_meet_rival(s, _p) {
 	var _gain = wsc_clamp(3 + (_gap / 8), 0.2, 5.6) * 0.8 * global.wsc_pressure[$ s.pressure].k;
 	if (s.her.preg.known) { _gain *= 0.5; }
 	wsc_add_heat(s, r, _gain);
-	if (_kind != "sex" || s.her.preg.by != "") { return; }
+	if (_kind == "kiss") { wsc_past_fool(s, s.her, (_x.heat >= 58) ? 0.3 : 0); }
+	if (_kind != "sex") { return; }
 
 	var _bare = 0;
 	if (s.yielded == r || s.terms == "none") { _bare = 0.9; }
@@ -427,7 +429,11 @@ function wsc_meet_rival(s, _p) {
 	// She wants a child once you are trying, or once she has settled with him
 	else if (s.trying || (s.gone == r && s.day - s.goneSince > 14)) { _bare = wsc_clamp(0.25 + ((_x.heat - 65) / 45), 0.2, 0.9); }
 	else { _bare = wsc_clamp(0.06 + ((_x.heat - 65) / 160), 0.05, 0.3); }
-	if (wsc_rnd(s) < _bare) {
+	// There is nothing left to be careful about
+	if (s.her.preg.known) { _bare = 0.9; }
+	var _inside = wsc_rnd(s) < _bare;
+	wsc_past_sex(s, s.her, r, _inside);
+	if (_inside && s.her.preg.by == "") {
 		array_push(s.her.encounters, { by: r, day: s.day, v: 0.72 + (_x.traits.body / 500) });
 	}
 }
@@ -450,6 +456,7 @@ function wsc_side_time(s, _name) {
 	}
 	var _bare = w.bond >= _d.try_at;
 	if (_bare && w.preg.by == "") { array_push(w.encounters, { by: "you", day: s.day, v: wsc_virility(s) }); }
+	wsc_past_sex(s, w, "you", _bare || w.preg.known);
 	w.bond = wsc_clamp(w.bond + 3);
 	s.lastLove = s.day;
 	if (s.stage > 0 && !s.open && !w.blessed && !w.found && s.gone == "" && wsc_rnd(s) < _d.risk) {
@@ -670,7 +677,9 @@ function wsc_night_side(s) {
 				if (_best == "" || _pull > wsc_attraction(_d.weights, s.rivals[$ _best].traits)) { _second = _best; _best = _r; }
 				else if (_second == "" || _pull > wsc_attraction(_d.weights, s.rivals[$ _second].traits)) { _second = _r; }
 			}
-			array_push(w.encounters, { by: (wsc_rnd(s) < 0.65) ? _best : _second, day: s.day - 1, v: 2.6 });
+			var _who = (wsc_rnd(s) < 0.65) ? _best : _second;
+			array_push(w.encounters, { by: _who, day: s.day - 1, v: 2.6 });
+			wsc_past_sex(s, w, _who, true);
 		}
 		wsc_resolve_cycle(s, w, false);
 		if (w.preg.by != "" && !w.preg.known && s.day >= w.preg.day + 14) {
@@ -825,6 +834,7 @@ function wsc_is_game(_s) {
 	if (!struct_exists(_s, "phone")) { wsc_add_phone(_s); }
 	// Games from before she had texts of her own
 	if (!struct_exists(_s.phone, "hers")) { _s.phone.hers = wsc_new_hers(); }
+	wsc_add_pasts(_s);
 	return true;
 }
 function wsc_save(s) { return wsc_write(WSC_SAVE_FILE, s); }

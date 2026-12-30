@@ -18,6 +18,7 @@ Click a place on the town map to see what you can do there. Click, Space or Ente
 - Watching raises its own stat, which opens an arrangement with terms, inviting rivals, and giving up your chance on purpose. It also gives you a short fertility boost.
 - Your phone has messages and a store. Get friendly enough with somebody, rivals included, and you can ask for their number. Then they text you now and then, and you can text them once a day. It takes no time. The phone opens by itself when a text comes, unless you ignore that person in Messages. The 2x button in a chat makes replies come twice as fast.
 - Once she likes a rival enough, he asks for her number and they start to text each other. What they write gets bolder as they get closer. The text interceptor from the phone's store shows you those chats in Messages, under Hers.
+- Records, next to the journal, shows what two more gadgets from the store tell you: her sexual history, and whether she is pregnant, by whom and how far along. You buy each gadget separately for each woman.
 - Once she likes a rival a lot, there is a chance each time they meet that she starts dating him. If you are together but not married, she can leave you for him that way, if she wants him more than she is close to you.
 - Three side characters offer other ways to have an heir, at some risk.
 - There are 14 endings, and doing nothing leads to some of them.
@@ -34,6 +35,7 @@ Click a place on the town map to see what you can do there. Click, Space or Ente
 | `scr_phone` | The phone's rules: numbers, messages, orders |
 | `scr_texts` | What everybody writes, and what you can write back. Add new texts here |
 | `scr_her_texts` | What she and the rivals write to each other. Add new exchanges here |
+| `scr_history` | The sexual history that is counted for each woman, and what the two gadgets say |
 | `scr_store` | What the phone's store sells. The top of the file shows how to add an item |
 | `scr_upgrades` | Permanent upgrades bought with Gene Points (starting traits, starting Watching and penis size): prices, saving, effects |
 | `scr_ui` | Runs the interface: settings, input, what each button does |

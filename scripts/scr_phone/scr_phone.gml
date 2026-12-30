@@ -333,6 +333,8 @@ function wsc_is_ordered(s, _id) {
 	for (var _i = 0; _i < array_length(s.phone.orders); _i++) { if (s.phone.orders[_i].key == _id) { return true; } }
 	return false;
 }
+/// @desc What an item is called. Some are named after her, and you choose her name.
+function wsc_item_name(s, _item) { return wsc_say(s, _item.name); }
 /// @desc Why something cannot be bought, or "".
 function wsc_store_why(s, _item) {
 	if (wsc_is_ordered(s, _item.key)) { return "On its way"; }
@@ -345,7 +347,7 @@ function wsc_buy(s, _id) {
 	if (s.over || is_undefined(_item) || !_item.cond(s) || wsc_store_why(s, _item) != "") { return false; }
 	s.money -= _item.price;
 	array_push(s.phone.orders, { key: _id, day: s.day + _item.days });
-	wsc_note(s, "You order from Limpopo: " + _item.name + ", $" + string(_item.price) + ".");
+	wsc_note(s, "You order from Limpopo: " + wsc_item_name(s, _item) + ", $" + string(_item.price) + ".");
 	return true;
 }
 function wsc_deliver(s) {
@@ -361,7 +363,7 @@ function wsc_deliver(s) {
 		// Gone from the game since it was ordered
 		if (is_undefined(_item)) { continue; }
 		s.phone.owned[$ _item.key] = wsc_owned(s, _item.key) + 1;
-		var _text = _item.run(s);
-		wsc_report(s, (_text != "") ? _text : "A Limpopo parcel is on the step: " + _item.name + ".");
+		var _text = _item.run(s, _item);
+		wsc_report(s, (_text != "") ? _text : "A Limpopo parcel is on the step: " + wsc_item_name(s, _item) + ".");
 	}
 }

@@ -112,6 +112,7 @@ function wsc_fx_ask_out(s) {
 	s.lastTouch = s.day;
 	if (wsc_rnd(s) < wsc_ask_odds(s)) {
 		s.stage = 1;
+		wsc_past_kiss(s, s.her);
 		wsc_add_heat_all(s, -10);
 		wsc_fx(s, { bond: 8, trust: 6 });
 		return wsc_pick(s, [
@@ -125,6 +126,7 @@ function wsc_fx_ask_out(s) {
 /// @desc The wedding. She moves in with you.
 function wsc_fx_marry(s) {
 	s.stage = 2;
+	wsc_past_kiss(s, s.her);
 	s.lastTouch = s.day;
 	wsc_add_heat_all(s, -18);
 	wsc_come_home(s);
