@@ -1,8 +1,8 @@
 # Credits
 
 - Fonts: Young Serif and Figtree, under the SIL Open Font License. The licence texts are in `datafiles`.
-- Icons (`spr_icon`): Lucide, under the licence below, except the DNA helix, which was drawn for this game.
-- The town and the portraits were drawn for this game.
+- Icons (`spr_icon`): Lucide, under the licence below, except the DNA helix and the camera, which were drawn for this game.
+- The town, the portraits and the spycam pictures were drawn for this game.
 - The sounds were made for this game, by `tools/sound/make.py`.
 
 ## Lucide licence

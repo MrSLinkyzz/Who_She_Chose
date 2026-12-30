@@ -544,6 +544,13 @@ wsc_add_action("follow", "out", "Follow her", "See where she really goes", {
 				return wsc_pick(s, global.wsc_alone);
 		}
 		var k = wsc_outcome(s, p);
+		if (wsc_meet_at(p) == "hers" && p.place == "his") {
+			wsc_push(s, "spy", p.r, [
+				"She said: " + string_lower(p.said) + ". She goes back to her own flat, and " + global.wsc_rivals[$ p.r].name + " is waiting at the door. " +
+				(k == "sex" ? global.wsc_cam_shots[$ p.r + "_hers"] : "They kiss in the doorway before the light in her hall goes off.")
+			]);
+			return "";
+		}
 		wsc_push(s, "spy", p.r, [
 			(p.secret ? "She said: " + string_lower(p.said) + ". She goes to " + global.wsc_rivals[$ p.r].his + ". " : "") + wsc_pick(s, global.wsc_spy[$ p.r][$ k])
 		]);

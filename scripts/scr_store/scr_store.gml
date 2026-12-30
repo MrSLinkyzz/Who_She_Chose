@@ -55,3 +55,8 @@ wsc_add_item("scanner_her", "health", "Baby scanner: {her}", "Whose, and how far
 wsc_add_item("scanner_tess", "health", "Baby scanner: Tess", "Whose, and how far along", 60, "baby", { once: true, who: "tess", run: wsc_scanner_here });
 wsc_add_item("scanner_noor", "health", "Baby scanner: Noor", "Whose, and how far along", 60, "baby", { once: true, who: "noor", run: wsc_scanner_here });
 wsc_add_item("scanner_ines", "health", "Baby scanner: Ines", "Whose, and how far along", 60, "baby", { once: true, who: "ines", run: wsc_scanner_here });
+// A camera at her place and at each rival's. What it records is in scr_spycam
+wsc_add_item("spycam", "tech", "Spycam", "See who she sleeps with", 150, "cctv", {
+	once: true,
+	run: function(s) { return wsc_say(s, "The spycam has come, a set of five. You hide one at {her}'s and one at each rival's place. There is a new Spycam app on your phone."); }
+});

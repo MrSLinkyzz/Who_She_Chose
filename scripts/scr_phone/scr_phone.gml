@@ -1,7 +1,7 @@
 // The smartphone: whose numbers you have, the messages, and what comes from the store.
 // What people write is in scr_texts, what the store sells in scr_store, the screens in scr_ui_phone.
 //
-// s.phone holds { people, hers, latest, orders, owned }.
+// s.phone holds { people, hers, cam, latest, orders, owned }.
 //   people[$ name]: { number, ignored, chat, unread, sent, ask, ask_day, about, had }
 //     chat: [{ me, text, day }]    sent: the day you last started a conversation
 //     ask: the text of theirs that is waiting for an answer, or ""    had: the day each text last came
@@ -21,7 +21,7 @@ function wsc_new_phone() {
 	for (var _i = 0; _i < array_length(global.wsc_phone_ids); _i++) {
 		_people[$ global.wsc_phone_ids[_i]] = { number: false, ignored: false, chat: [], unread: 0, sent: 0, ask: "", ask_day: 0, about: "", had: {} };
 	}
-	return { people: _people, hers: wsc_new_hers(), latest: "", orders: [], owned: {} };
+	return { people: _people, hers: wsc_new_hers(), cam: wsc_new_cam(), latest: "", orders: [], owned: {} };
 }
 /// @desc Gives a phone to a game from before phones, with the numbers you would have by now.
 function wsc_add_phone(s) {
@@ -278,8 +278,10 @@ function wsc_hers_tick(s) {
 		if (s.phase == 0 && s.gone == "" && _later.secret && _later.r == r) {
 			// They are meeting tonight, and this is where it says so
 			var _own = (s.stage > 0 && !s.open) ? [["What did you tell {you}?", ">\"{said}.\" He didn't even look up."]] : [];
-			for (var _j = 0; _j < array_length(_t.tonight); _j++) { array_push(_own, _t.tonight[_j]); }
-			wsc_hers_from(s, r, "tonight", _own, max(2, _level));
+			var _hers_tonight = wsc_meet_at(_later) == "hers";
+			var _lines = _hers_tonight ? global.wsc_her_texts_hers : _t.tonight;
+			for (var _j = 0; _j < array_length(_lines); _j++) { array_push(_own, _lines[_j]); }
+			wsc_hers_from(s, r, _hers_tonight ? "tonight_hers" : "tonight", _own, max(2, _level));
 			continue;
 		}
 		// Nobody writes while they are in the same room

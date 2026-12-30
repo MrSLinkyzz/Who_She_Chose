@@ -2,7 +2,7 @@
 // Usage: node sim.mjs [games per bot] [upgrade level of every trait and Watching, 0 to 5]
 import {compile,natives} from './emu.mjs';import fs from 'fs';
 const spec=fs.readFileSync('node_modules/@bscotch/gml-parser/assets/GmlSpec.xml','utf8');const nat=new Set([...spec.matchAll(/<(?:Function|Variable|Constant)[^>]*? ?Name="(\w+)"/g)].map(m=>m[1]));for(const k of['sprites','sounds'])for(const d of fs.readdirSync('../../'+k))nat.add(d);
-const R='../../';const src=['scr_actions','scr_data','scr_engine','scr_her_texts','scr_history','scr_outcomes','scr_phone','scr_scenes','scr_store','scr_texts','scr_ui','scr_ui_kit','scr_ui_menus','scr_ui_phone','scr_ui_screens','scr_upgrades'].map(n=>[n,fs.readFileSync(R+'scripts/'+n+'/'+n+'.gml','utf8')]);src.push(['obj_create','ui_start();'],['obj_step','ui_step();'],['obj_draw','ui_draw();']);
+const R='../../';const src=['scr_actions','scr_data','scr_engine','scr_her_texts','scr_history','scr_outcomes','scr_phone','scr_scenes','scr_spycam','scr_store','scr_texts','scr_ui','scr_ui_kit','scr_ui_menus','scr_ui_phone','scr_ui_screens','scr_upgrades'].map(n=>[n,fs.readFileSync(R+'scripts/'+n+'/'+n+'.gml','utf8')]);src.push(['obj_create','ui_start();'],['obj_step','ui_step();'],['obj_draw','ui_draw();']);
 const c=compile(src,nat);if(c.errs.length){console.log(c.errs.slice(0,30));process.exit(1);}
 fs.writeFileSync('game.js','globalThis.GMRUN=function(N){'+natives+'\n'+c.code+'}');console.log('native calls used:',c.used.join(' '));
 (0,eval)(fs.readFileSync('game.js','utf8'));
@@ -26,7 +26,7 @@ watcher:{act:s=>s.energy<25?'rest':can(s,'askout')?'askout':can(s,'propose')?'pr
 neighbour:{act:s=>s.energy<25?'rest':work(s)?'shift':s.phase===2?first(s,[r(['noor','love','cook']),'noor','rest']):s.phase===1?first(s,[r(['tess','ines']),'tess','rest']):first(s,[r(['tess','read']),'rest']),ch:c0}};
 const seenS=new Set,seenA=new Set,seenC=new Set;
 const LV=10*(+process.argv[3]||0);const born=(v=LV)=>({body:v,charm:v,status:v,care:v,taste:v});
-function play(b,days,pressure,start=born()){let s=F.wsc_new_game({you:'Adam',line:'Vale',her:'Mara',days,pressure,born:start,seed:1+Math.floor(Math.random()*2147483000)});let n=0,dd=0,dm=0;
+function play(b,days,pressure,start=born()){let s=F.wsc_new_game({you:'Adam',line:'Vale',her:'Mara',days,pressure,born:start,seed:1+Math.floor(Math.random()*2147483000)});let n=0,dd=0,dm=0;if(b.cam)s.phone.owned.spycam=1;
  while(!s.over){if(++n>5000)throw Error('stuck');if(s.queue.length){const c=F.wsc_scene(s);seenS.add(c.name);if(/\{\w+\}|undefined|NaN/.test(JSON.stringify(c)))throw Error(JSON.stringify(c));if(!c.choices.length)throw Error('dead scene');const i=b.ch(s);seenC.add(c.name+i);if(!F.wsc_choose(s,i))throw Error('choice')}else{if(b===bots.random||b.phone)texting(s);const a=b.act(s);seenA.add(a);if(!F.wsc_act(s,a))throw Error('act '+a);}
   if(s.stage===1&&!dd)dd=s.day;if(s.stage===2&&!dm)dm=s.day;
   for(const v of[s.bond,s.trust,s.taste,s.energy,s.suspicion,...Object.values(s.you),...Object.values(s.rivals).flatMap(x=>[x.heat,x.pal])])if(!(v>=0&&v<=100))throw Error('range');if(s.money<0)throw Error('money');if(/\{\w+\}|undefined|NaN/.test(s.last_text))throw Error(s.last_text);
@@ -50,6 +50,24 @@ for(const stage of[0,1,2])for(const open of[false,true])for(const w of G.wsc_pho
  good(F.wsc_say(fresh(),T.hello,w));for(const e of T.says){const s=fresh();if(e.cond&&typeof e.cond(s,w)!=='boolean')throw Error('cond');good(F.wsc_say(s,e.text,w));tell(s,e)}
  for(const e of T.writes)for(const a of e.answers){const s=fresh();if(e.cond&&typeof e.cond(s,w)!=='boolean')throw Error('cond '+e.key);good(F.wsc_say(s,e.text,w));if(e.on)e.on(s,w);good(F.wsc_say(s,a.text,w));tell(s,a)}}
 // Every exchange between her and the rivals, one after another
-let lines=0;for(const w of G.wsc_rival_ids){const s=F.wsc_new_game({you:'Adam',line:'Vale',her:'Mara',days:112,pressure:'standard',seed:7});const T=G.wsc_her_texts[w];if(T.levels.length!==5)throw Error('levels '+w);for(const x of[T.hello,...T.levels.flat(),...T.tonight,...T.couple,...G.wsc_her_texts_behind,...G.wsc_her_texts_open,...G.wsc_her_texts_fertile]){s.phone.hers[w].chat=[];F.wsc_hers_add(s,w,x,0);if(s.phone.hers[w].chat.length!==x.length)throw Error('lines');for(const m of s.phone.hers[w].chat){good(m.text);if(m.text[0]==='>')throw Error(m.text);lines++}}}
+let lines=0;for(const w of G.wsc_rival_ids){const s=F.wsc_new_game({you:'Adam',line:'Vale',her:'Mara',days:112,pressure:'standard',seed:7});const T=G.wsc_her_texts[w];if(T.levels.length!==5)throw Error('levels '+w);for(const x of[T.hello,...T.levels.flat(),...T.tonight,...T.couple,...G.wsc_her_texts_behind,...G.wsc_her_texts_open,...G.wsc_her_texts_fertile,...G.wsc_her_texts_hers]){s.phone.hers[w].chat=[];F.wsc_hers_add(s,w,x,0);if(s.phone.hers[w].chat.length!==x.length)throw Error('lines');for(const m of s.phone.hers[w].chat){good(m.text);if(m.text[0]==='>')throw Error(m.text);lines++}}}
 console.log('her texts checked:',lines,'kinds seen in play:',pairs.size);
 console.log('every text checked');
+// The spycam: bought, delivered, and recording every scene at his place and at hers
+{const s=F.wsc_new_game({you:'Adam',line:'Vale',her:'Mara',days:112,pressure:'standard',seed:11});s.queue=[];
+ const meet=(r,place,hers)=>{const p={place,said:'Working late',r,secret:true,invited:place!=='his',kind:'sex'};if(hers)p.at_hers=true;s.rivals[r].heat=90;F.wsc_meet_rival(s,p)};
+ meet('eli','his');if(s.phone.cam.clips.length)throw Error('cam without a camera');
+ if(!F.wsc_buy(s,'spycam'))throw Error('buy spycam');s.day++;F.wsc_deliver(s);if(!F.wsc_has_cam(s))throw Error('spycam never came');
+ for(const r of G.wsc_rival_ids){meet(r,'his');meet(r,'his');meet(r,'his',true);meet(r,'hers');meet(r,'home')}
+ const shots=new Set(s.phone.cam.clips.map(c=>c.shot));for(const k of G.wsc_cam_ids)if(!shots.has(k))throw Error('never recorded '+k);
+ for(const c of s.phone.cam.clips){good(F.wsc_cam_text(s,c));good(F.wsc_cam_place(s,c))}
+ const frames=(fs.readFileSync('../../sprites/spr_spycam/spr_spycam.yy','utf8').match(/"\$GMSpriteFrame"/g)||[]).length;if(frames!==G.wsc_cam_ids.length)throw Error('spr_spycam frames');
+ const icons=(fs.readFileSync('../../sprites/spr_icon/spr_icon.yy','utf8').match(/"\$GMSpriteFrame"/g)||[]).length;if(icons!==G.ui_icons.length)throw Error('spr_icon frames');
+ for(const it of G.wsc_store_items)if(!G.ui_icons.includes(it.icon))throw Error('icon '+it.icon);
+ const before=F.wsc_cam_unseen(s);F.wsc_cam_watch(s,0);if(F.wsc_cam_unseen(s)!==before-1||s.rivals[s.phone.cam.clips[0].r].known!==3)throw Error('cam watch');
+ for(let i=0;i<30;i++)meet('jonah','his');if(s.phone.cam.clips.length!==24)throw Error('cam max');
+ F.wsc_save(s);const back=F.wsc_load();if(back.phone.cam.clips.length!==24)throw Error('cam save');
+ delete back.phone.cam;if(!F.wsc_is_game(back)||!back.phone.cam)throw Error('old save without cam');
+ // In real play, with the camera on from the start
+ const seen=new Set;for(let i=0;i<20;i++){const g=play({act:bots.watcher.act,ch:bots.random.ch,cam:true},168,'ruthless',born(50));for(const k in g.phone.cam.seen)seen.add(k)}
+ console.log('spycam scenes seen in play:',seen.size,'of',G.wsc_cam_ids.length)}

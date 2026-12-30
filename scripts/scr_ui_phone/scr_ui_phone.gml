@@ -1,4 +1,4 @@
-// The smartphone: its home screen, the messages and the store. The rules are in scr_phone.
+// The smartphone: its home screen, the messages, the store and the spycam. The rules are in scr_phone.
 // To add an app, add it to global.ui_apps and draw it in ui_menu_phone.
 
 #macro COL_SEA make_colour_rgb(38, 166, 154)
@@ -8,7 +8,9 @@
 
 global.ui_apps = [
 	{ key: "texts", name: "Messages", icon: "message-circle" },
-	{ key: "store", name: "Limpopo", icon: "shopping-basket" }
+	{ key: "store", name: "Limpopo", icon: "shopping-basket" },
+	// Only once the spycam from the store has come
+	{ key: "spycam", name: "Spycam", icon: "cctv" }
 ];
 
 function ui_new_phone() {
@@ -16,6 +18,8 @@ function ui_new_phone() {
 		app: "home", who: "her", back: 0, category: "all", page: 0, note: "",
 		// which list Messages shows: your own chats, or hers with the rivals
 		hers: false,
+		// the spycam recording that is open
+		clip: 0,
 		// whose new text the phone is about to open, and whether it opened without being asked
 		ringing: "", by_itself: false,
 		// a text that is being typed: by whom, for how much longer, and whether you have heard about it already
@@ -63,7 +67,18 @@ function ui_phone_clicked(u, _kind, _arg) {
 			u.s.phone.people[$ _arg].ignored = !wsc_is_ignored(u.s, _arg);
 			wsc_save(u.s);
 			return true;
-		case "phone_back": p.app = (p.app == "chat" || p.app == "hers") ? "texts" : "home"; return true;
+		case "clip":
+			p.app = "clip";
+			p.clip = real(_arg);
+			var _prior = ui_snapshot(u.s);
+			wsc_cam_watch(u.s, p.clip);
+			ui_float_changes(u, _prior, ui_snapshot(u.s));
+			wsc_save(u.s);
+			return true;
+		case "phone_back":
+			if (p.app == "clip") { p.app = "spycam"; return true; }
+			p.app = (p.app == "chat" || p.app == "hers") ? "texts" : "home";
+			return true;
 		case "chat_older": p.back = min(p.back + 1, max(0, array_length(ui_phone_lines(u.s, p)) - 1)); return true;
 		case "chat_newer": p.back = max(0, p.back - 1); return true;
 		case "send":
@@ -184,6 +199,8 @@ function ui_menu_phone(u, s) {
 		case "chat":
 		case "hers": ui_phone_chat(u, s, _x, _y); break;
 		case "store": ui_phone_store(u, s, _x, _y); break;
+		case "spycam": ui_phone_spycam(u, s, _x, _y); break;
+		case "clip": ui_phone_clip(u, s, _x, _y); break;
 	}
 	// The bar at the bottom goes home, and closes the phone from there
 	var _bar = ui_hit(_x + 116, _y + 686, 180, 22, (p.app == "home") ? "menu_close" : "app", "home") > 0;
@@ -206,13 +223,15 @@ function ui_phone_home(u, s, _x, _y) {
 	}
 	for (var _i = 0; _i < array_length(global.ui_apps); _i++) {
 		var _a = global.ui_apps[_i];
+		if (_a.key == "spycam" && !wsc_has_cam(s)) { continue; }
 		var _ax = _x + 36 + ((_i % 4) * 90);
 		var _ay = _y + 334 + (floor(_i / 4) * 112);
 		var _over = ui_hit(_ax, _ay, 72, 98, "app", _a.key) > 0;
-		ui_panel(_ax, _ay + (_over ? -3 : 0), 72, 72, (_a.key == "store") ? COL_SEA : COL_HOT, 1, 20);
+		ui_panel(_ax, _ay + (_over ? -3 : 0), 72, 72, (_a.key == "store") ? COL_SEA : ((_a.key == "spycam") ? COL_ROSE : COL_HOT), 1, 20);
 		ui_icon(_a.icon, _ax + 36, _ay + 36 + (_over ? -3 : 0), 38, (_a.key == "store") ? COL_INK : COL_DEEP);
 		ui_label(_ax + 36, _ay + 88, _a.name, u.small, COL_INK, fa_center, 88);
 		if (_a.key == "texts") { ui_badge(_ax + 68, _ay + 4, _new + wsc_unread_hers(s)); }
+		if (_a.key == "spycam") { ui_badge(_ax + 68, _ay + 4, wsc_cam_unseen(s)); }
 	}
 }
 /// @desc Whose text to show first: the latest to write, if you have not read it.
@@ -434,4 +453,72 @@ function ui_phone_store(u, s, _x, _y) {
 	if (_page < _pages - 1) { ui_button(_x + 314, _y + 632, 84, 38, "More", "", "shop_more"); }
 	var _note = (p.note != "") ? p.note : ((_orders > 0) ? string(_orders) + ((_orders == 1) ? " parcel" : " parcels") + " on the way" : "");
 	ui_label(_x + 206, _y + 652, _note, u.small, COL_INK, fa_center, (_pages > 1) ? 204 : 380);
+}
+
+// ----- Spycam -----
+function ui_cam_shot(_clip, _x, _y, _w, _h) {
+	draw_sprite_stretched_ext(spr_spycam, array_get_index(global.wsc_cam_ids, _clip.shot), _x, _y, _w, _h, c_white, 1);
+}
+function ui_cam_when(s, _clip) {
+	return ((_clip.day == s.day) ? "Today" : "Day " + string(_clip.day)) + ", " + string_lower(global.wsc_phases[_clip.phase]);
+}
+/// @desc The recordings, newest first, six to a page.
+function ui_phone_spycam(u, s, _x, _y) {
+	var p = u.phone;
+	var _clips = s.phone.cam.clips;
+	ui_phone_top(u, _x, _y, "Spycam");
+	ui_disc(_x + 330, _y + 61, 5, COL_ROSE, 0.5 + (sin(u.time / 12) * 0.5));
+	ui_label(_x + 342, _y + 61, "On", u.small, COL_ROSE);
+	if (array_length(_clips) == 0) {
+		ui_disc(_x + 206, _y + 300, 62, COL_LIFT);
+		ui_icon("cctv", _x + 206, _y + 300, 58, COL_ROSE);
+		ui_label(_x + 206, _y + 394, "Nothing recorded yet", u.head, COL_INK, fa_center);
+		ui_text(_x + 206, _y + 420, "The cameras are watching " + s.her_name + "'s place and each rival's. A recording will appear here when she sleeps with one of them.", u.body, COL_DIM, 320, fa_center);
+		return;
+	}
+	var _pages = ceil(array_length(_clips) / 6);
+	var _page = min(p.page, _pages - 1);
+	for (var _i = 0; _i < 6; _i++) {
+		var _n = array_length(_clips) - 1 - ((_page * 6) + _i);
+		if (_n < 0) { break; }
+		var _c = _clips[_n];
+		var _ry = _y + 98 + (_i * 88);
+		var _over = ui_hit(_x + 14, _ry, 384, 82, "clip", string(_n)) > 0;
+		ui_panel(_x + 14, _ry, 384, 82, _over ? COL_OVER : COL_LIFT, 1, 16);
+		ui_cam_shot(_c, _x + 22, _ry + 8, 88, 66);
+		ui_face(_c.r, _x + 104, _ry + 64, 28);
+		ui_label(_x + 126, _ry + 22, s.her_name + " & " + global.wsc_rivals[$ _c.r].name, u.bold, COL_INK, fa_left, 230);
+		ui_label(_x + 126, _ry + 44, wsc_cam_place(s, _c), u.small, COL_INK, fa_left, 260);
+		ui_label(_x + 126, _ry + 64, ui_cam_when(s, _c), u.small, _c.watched ? COL_DIM : COL_HOT, fa_left, 260);
+		if (!_c.watched) { ui_disc(_x + 380, _ry + 22, 6, COL_ROSE); }
+	}
+	if (_page > 0) { ui_button(_x + 14, _y + 632, 84, 38, "Back", "", "shop_back"); }
+	if (_page < _pages - 1) { ui_button(_x + 314, _y + 632, 84, 38, "More", "", "shop_more"); }
+	ui_label(_x + 206, _y + 652, string(array_length(_clips)) + ((array_length(_clips) == 1) ? " recording" : " recordings"), u.small, COL_DIM, fa_center);
+}
+/// @desc One recording, as large as the phone allows.
+function ui_phone_clip(u, s, _x, _y) {
+	var _clips = s.phone.cam.clips;
+	var _n = u.phone.clip;
+	var _c = _clips[_n];
+	ui_phone_top(u, _x, _y, "");
+	ui_face(_c.r, _x + 122, _y + 60, 46);
+	ui_face("her", _x + 92, _y + 60, 46);
+	ui_label(_x + 154, _y + 61, s.her_name + " & " + global.wsc_rivals[$ _c.r].name, u.bold, COL_INK, fa_left, 240);
+	var _top = _y + 96;
+	ui_panel(_x, _top, 412, 309, c_black, 1, 2);
+	ui_cam_shot(_c, _x, _top, 412, 309);
+	// What a camera writes over its picture
+	ui_panel(_x + 10, _top + 10, 74, 26, c_black, 0.55, 8);
+	ui_disc(_x + 24, _top + 23, 5, COL_ROSE, 0.5 + (sin(u.time / 12) * 0.5));
+	ui_label(_x + 36, _top + 23, "REC", u.small, COL_INK);
+	var _when = ui_cam_when(s, _c);
+	var _ww = ui_width(_when, u.small) + 20;
+	ui_panel(_x + 402 - _ww, _top + 273, _ww, 26, c_black, 0.55, 8);
+	ui_label(_x + 392, _top + 286, _when, u.small, COL_INK, fa_right);
+	ui_label(_x + 20, _top + 336, wsc_cam_place(s, _c), u.bold, COL_HOT, fa_left, 372);
+	ui_text(_x + 20, _top + 356, wsc_cam_text(s, _c), u.body, COL_INK, 372);
+	if (_n > 0) { ui_button(_x + 14, _y + 632, 120, 38, "Older", "", "clip", string(_n - 1)); }
+	if (_n < array_length(_clips) - 1) { ui_button(_x + 278, _y + 632, 120, 38, "Newer", "", "clip", string(_n + 1)); }
+	ui_label(_x + 206, _y + 652, string(_n + 1) + " of " + string(array_length(_clips)), u.small, COL_DIM, fa_center);
 }

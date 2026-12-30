@@ -388,6 +388,8 @@ function wsc_make_plan(s) {
 			if (s.open) { _said = "With " + global.wsc_rivals[$ _r].name; }
 			else { _said = wsc_pick(s, (s.stage == 0) ? global.wsc_vague : global.wsc_lies); }
 			_plan[_slot] = { place: "his", said: _said, r: _r, secret: true, invited: false, kind: "" };
+			// Now and then he comes to her flat. The map still shows what she told you
+			if (s.stage < 2 && !s.open && wsc_rnd(s) < WSC_AT_HERS) { _plan[_slot].at_hers = true; }
 			break;
 		}
 	}
@@ -433,6 +435,7 @@ function wsc_meet_rival(s, _p) {
 	if (s.her.preg.known) { _bare = 0.9; }
 	var _inside = wsc_rnd(s) < _bare;
 	wsc_past_sex(s, s.her, r, _inside);
+	wsc_cam_record(s, _p);
 	if (_inside && s.her.preg.by == "") {
 		array_push(s.her.encounters, { by: r, day: s.day, v: 0.72 + (_x.traits.body / 500) });
 	}
@@ -834,6 +837,7 @@ function wsc_is_game(_s) {
 	if (!struct_exists(_s, "phone")) { wsc_add_phone(_s); }
 	// Games from before she had texts of her own
 	if (!struct_exists(_s.phone, "hers")) { _s.phone.hers = wsc_new_hers(); }
+	if (!struct_exists(_s.phone, "cam")) { _s.phone.cam = wsc_new_cam(); }
 	wsc_add_pasts(_s);
 	return true;
 }

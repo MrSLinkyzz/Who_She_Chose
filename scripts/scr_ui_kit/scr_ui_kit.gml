@@ -2,7 +2,7 @@
 // Shapes are white sprites tinted while drawing, so their edges stay smooth at any window size.
 
 // The order of the frames in spr_icon and spr_face.
-global.ui_icons = ["heart", "swords", "users", "user", "book-open", "zap", "coins", "settings", "sun", "sunset", "moon", "eye", "baby", "play", "plus", "log-out", "arrow-left", "chevron-right", "check", "x", "briefcase", "dumbbell", "beer", "coffee", "shopping-basket", "hammer", "house", "footprints", "message-circle", "utensils", "wine", "bed", "smartphone", "mail", "hand-heart", "trending-up", "music", "gift", "shirt", "stethoscope", "test-tube", "hourglass", "door-open", "calendar", "lock", "sparkles", "crown", "fast-forward", "volume-2", "maximize", "pause", "dna", "messages-square", "venetian-mask", "file-warning", "save", "folder-open", "trash-2", "key", "gem"];
+global.ui_icons = ["heart", "swords", "users", "user", "book-open", "zap", "coins", "settings", "sun", "sunset", "moon", "eye", "baby", "play", "plus", "log-out", "arrow-left", "chevron-right", "check", "x", "briefcase", "dumbbell", "beer", "coffee", "shopping-basket", "hammer", "house", "footprints", "message-circle", "utensils", "wine", "bed", "smartphone", "mail", "hand-heart", "trending-up", "music", "gift", "shirt", "stethoscope", "test-tube", "hourglass", "door-open", "calendar", "lock", "sparkles", "crown", "fast-forward", "volume-2", "maximize", "pause", "dna", "messages-square", "venetian-mask", "file-warning", "save", "folder-open", "trash-2", "key", "gem", "cctv"];
 global.ui_faces = ["her", "dorian", "victor", "eli", "jonah", "tess", "noor", "ines", "you"];
 #macro COL_BG make_colour_rgb(59, 10, 30)
 #macro COL_DEEP make_colour_rgb(41, 5, 15)
