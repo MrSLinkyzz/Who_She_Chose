@@ -55,6 +55,7 @@
     {"id":{"name":"spr_disc","path":"sprites/spr_disc/spr_disc.yy",},},
     {"id":{"name":"spr_face","path":"sprites/spr_face/spr_face.yy",},},
     {"id":{"name":"spr_icon","path":"sprites/spr_icon/spr_icon.yy",},},
+    {"id":{"name":"spr_phone","path":"sprites/spr_phone/spr_phone.yy",},},
     {"id":{"name":"spr_round","path":"sprites/spr_round/spr_round.yy",},},
     {"id":{"name":"spr_shadow","path":"sprites/spr_shadow/spr_shadow.yy",},},
     {"id":{"name":"spr_spycam","path":"sprites/spr_spycam/spr_spycam.yy",},},

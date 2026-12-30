@@ -179,20 +179,18 @@ function ui_badge(_x, _y, _n) {
 // ----- The phone itself -----
 function ui_menu_phone(u, s) {
 	var p = u.phone;
-	var _x = 463;
-	var _y = 16 + ((1 - u.menu_in) * 60);
+	var _x = 431;
+	var _y = 14 + ((1 - u.menu_in) * 60);
 	ui_hit(0, 0, UI_W, UI_H, "menu_close");
-	ui_hit(_x, _y, 440, 736, "nothing");
-	u.over_button = !point_in_rectangle(u.mx, u.my, _x, _y, _x + 440, _y + 736);
-	ui_nine(spr_shadow, 64, _x - 26, _y - 18, 492, 788, 60, c_white, 0.8);
-	ui_panel(_x, _y, 440, 736, COL_LINE, 1, 46);
-	ui_panel(_x + 3, _y + 3, 434, 730, make_colour_rgb(18, 2, 8), 1, 43);
-	// The screen: 412 wide, and 24 at the top for the time
-	_x += 14;
-	_y += 14;
-	ui_panel(_x, _y, 412, 708, (p.app == "home") ? COL_PLUM : COL_BG, 1, 32);
+	ui_hit(_x, _y, 504, 740, "nothing");
+	u.over_button = !point_in_rectangle(u.mx, u.my, _x, _y, _x + 504, _y + 740);
+	ui_nine(spr_shadow, 64, _x - 26, _y - 18, 556, 792, 60, c_white, 0.8);
+	// The screen: 472 by 708, exactly 2:3, so a 2:3 picture fills it. 24 at the top is for the time
+	_x += 16;
+	_y += 16;
+	ui_panel(_x, _y, 472, 708, (p.app == "home") ? COL_PLUM : COL_BG, 1, 12);
 	ui_label(_x + 28, _y + 18, wsc_at(["08:30", "13:15", "19:40"], s.phase), u.small, COL_INK);
-	ui_label(_x + 384, _y + 18, "Day " + string(s.day), u.small, COL_INK, fa_right);
+	ui_label(_x + 444, _y + 18, "Day " + string(s.day), u.small, COL_INK, fa_right);
 	switch (p.app) {
 		case "home": ui_phone_home(u, s, _x, _y); break;
 		case "texts": ui_phone_texts(u, s, _x, _y); break;
@@ -202,34 +200,36 @@ function ui_menu_phone(u, s) {
 		case "spycam": ui_phone_spycam(u, s, _x, _y); break;
 		case "clip": ui_phone_clip(u, s, _x, _y); break;
 	}
+	// The frame is drawn over the screen, so its rounded edge hides the corners of a picture
+	ui_nine(spr_phone, 96, _x - 16, _y - 16, 504, 740, 48, c_white, 1);
 	// The bar at the bottom goes home, and closes the phone from there
-	var _bar = ui_hit(_x + 116, _y + 686, 180, 22, (p.app == "home") ? "menu_close" : "app", "home") > 0;
-	ui_panel(_x + 136, _y + 694, 140, 5, _bar ? COL_HOT : COL_INK, 1, 2);
+	var _bar = ui_hit(_x + 146, _y + 686, 180, 22, (p.app == "home") ? "menu_close" : "app", "home") > 0;
+	ui_panel(_x + 166, _y + 694, 140, 5, _bar ? COL_HOT : COL_INK, 1, 2);
 	ui_draw_floats(u);
 }
 function ui_phone_home(u, s, _x, _y) {
-	ui_label(_x + 206, _y + 124, wsc_at(["08:30", "13:15", "19:40"], s.phase), u.logo, COL_INK, fa_center);
-	ui_label(_x + 206, _y + 180, global.wsc_days[wsc_weekday(s)] + " " + string_lower(global.wsc_phases[s.phase]), u.body, COL_INK, fa_center);
+	ui_label(_x + 236, _y + 124, wsc_at(["08:30", "13:15", "19:40"], s.phase), u.logo, COL_INK, fa_center);
+	ui_label(_x + 236, _y + 180, global.wsc_days[wsc_weekday(s)] + " " + string_lower(global.wsc_phases[s.phase]), u.body, COL_INK, fa_center);
 	// The newest text you have not read
 	var _new = wsc_unread(s);
 	if (_new > 0) {
 		var _who = ui_phone_newest(s);
 		var _chat = s.phone.people[$ _who].chat;
-		var _over = ui_hit(_x + 24, _y + 222, 364, 76, "chat", _who) > 0;
-		ui_panel(_x + 24, _y + 222, 364, 76, _over ? COL_OVER : COL_BG, 0.9, 20);
+		var _over = ui_hit(_x + 24, _y + 222, 424, 76, "chat", _who) > 0;
+		ui_panel(_x + 24, _y + 222, 424, 76, _over ? COL_OVER : COL_BG, 0.9, 20);
 		ui_face(_who, _x + 64, _y + 260, 52);
-		ui_label(_x + 100, _y + 246, wsc_person_name(s, _who), u.bold, COL_HOT, fa_left, 270);
-		ui_label(_x + 100, _y + 272, _chat[array_length(_chat) - 1].text, u.small, COL_INK, fa_left, 274);
+		ui_label(_x + 100, _y + 246, wsc_person_name(s, _who), u.bold, COL_HOT, fa_left, 330);
+		ui_label(_x + 100, _y + 272, _chat[array_length(_chat) - 1].text, u.small, COL_INK, fa_left, 334);
 	}
 	for (var _i = 0; _i < array_length(global.ui_apps); _i++) {
 		var _a = global.ui_apps[_i];
 		if (_a.key == "spycam" && !wsc_has_cam(s)) { continue; }
-		var _ax = _x + 36 + ((_i % 4) * 90);
+		var _ax = _x + 37 + ((_i % 4) * 109);
 		var _ay = _y + 334 + (floor(_i / 4) * 112);
 		var _over = ui_hit(_ax, _ay, 72, 98, "app", _a.key) > 0;
 		ui_panel(_ax, _ay + (_over ? -3 : 0), 72, 72, (_a.key == "store") ? COL_SEA : ((_a.key == "spycam") ? COL_ROSE : COL_HOT), 1, 20);
 		ui_icon(_a.icon, _ax + 36, _ay + 36 + (_over ? -3 : 0), 38, (_a.key == "store") ? COL_INK : COL_DEEP);
-		ui_label(_ax + 36, _ay + 88, _a.name, u.small, COL_INK, fa_center, 88);
+		ui_label(_ax + 36, _ay + 88, _a.name, u.small, COL_INK, fa_center, 105);
 		if (_a.key == "texts") { ui_badge(_ax + 68, _ay + 4, _new + wsc_unread_hers(s)); }
 		if (_a.key == "spycam") { ui_badge(_ax + 68, _ay + 4, wsc_cam_unseen(s)); }
 	}
@@ -252,10 +252,10 @@ function ui_phone_top(u, _x, _y, _title) {
 function ui_phone_texts(u, s, _x, _y) {
 	ui_phone_top(u, _x, _y, "Messages");
 	if (wsc_can_intercept(s)) {
-		ui_button(_x + 214, _y + 40, 88, 40, "Yours", "", "texts_tab", "yours", u.phone.hers ? "dark" : "main");
-		ui_button(_x + 310, _y + 40, 88, 40, "Hers", "", "texts_tab", "hers", u.phone.hers ? "main" : "dark");
-		ui_badge(_x + 304, _y + 44, wsc_unread(s));
-		ui_badge(_x + 396, _y + 44, wsc_unread_hers(s));
+		ui_button(_x + 274, _y + 40, 88, 40, "Yours", "", "texts_tab", "yours", u.phone.hers ? "dark" : "main");
+		ui_button(_x + 370, _y + 40, 88, 40, "Hers", "", "texts_tab", "hers", u.phone.hers ? "main" : "dark");
+		ui_badge(_x + 364, _y + 44, wsc_unread(s));
+		ui_badge(_x + 456, _y + 44, wsc_unread_hers(s));
 		if (u.phone.hers) { ui_phone_hers(s, _x, _y); return; }
 	}
 	// The people whose numbers you have, and then the ones you have still to ask
@@ -270,33 +270,33 @@ function ui_phone_texts(u, s, _x, _y) {
 			var _name = wsc_person_name(s, _k);
 			if (!_p.number) {
 				var _need = wsc_number_need(s, _k);
-				ui_panel(_x + 14, _ry, 384, 66, COL_DEEP, 0.5, 16);
+				ui_panel(_x + 14, _ry, 444, 66, COL_DEEP, 0.5, 16);
 				ui_face(_k, _x + 50, _ry + 33, 48, 0.45);
 				ui_label(_x + 86, _ry + 22, _name, u.bold, COL_DIM, fa_left, 200);
-				ui_label(_x + 86, _ry + 46, (_need == "") ? "Friendly enough to ask in person" : "Get to know them first", u.small, COL_DIM, fa_left, 260);
-				if (_need == "") { ui_icon("smartphone", _x + 372, _ry + 33, 22, COL_HOT); }
-				else { ui_label(_x + 384, _ry + 22, string(floor(wsc_friendly(s, _k))) + " of " + string(WSC_NUMBER_AT), u.small, COL_DIM, fa_right); }
+				ui_label(_x + 86, _ry + 46, (_need == "") ? "Friendly enough to ask in person" : "Get to know them first", u.small, COL_DIM, fa_left, 320);
+				if (_need == "") { ui_icon("smartphone", _x + 432, _ry + 33, 22, COL_HOT); }
+				else { ui_label(_x + 444, _ry + 22, string(floor(wsc_friendly(s, _k))) + " of " + string(WSC_NUMBER_AT), u.small, COL_DIM, fa_right); }
 				continue;
 			}
-			var _over = ui_hit(_x + 14, _ry, 384, 66, "chat", _k) > 0;
+			var _over = ui_hit(_x + 14, _ry, 444, 66, "chat", _k) > 0;
 			var _quiet = wsc_is_ignored(s, _k);
 			var _last = "Say something";
-			ui_panel(_x + 14, _ry, 384, 66, _over ? COL_OVER : COL_LIFT, 1, 16);
+			ui_panel(_x + 14, _ry, 444, 66, _over ? COL_OVER : COL_LIFT, 1, 16);
 			ui_face(_k, _x + 50, _ry + 33, 52, _quiet ? 0.6 : 1);
-			ui_label(_x + 86, _ry + 22, _name, u.bold, COL_INK, fa_left, 116);
+			ui_label(_x + 86, _ry + 22, _name, u.bold, COL_INK, fa_left, 176);
 			if (array_length(_p.chat) > 0) {
 				// A reply that is still being typed does not show yet
 				var _m = _p.chat[max(0, array_length(_p.chat) - (ui_phone_typing(u.phone, _k) ? 2 : 1))];
 				_last = (_m.me ? "You: " : "") + _m.text;
 				if (ui_phone_typing(u.phone, _k)) { _last = _name + " is typing..."; }
-				ui_label(_x + 292, _ry + 22, (_m.day == s.day) ? "Today" : "Day " + string(_m.day), u.small, COL_DIM, fa_right);
+				ui_label(_x + 352, _ry + 22, (_m.day == s.day) ? "Today" : "Day " + string(_m.day), u.small, COL_DIM, fa_right);
 			}
-			ui_label(_x + 86, _ry + 46, _last, u.small, (_p.unread > 0) ? COL_HOT : COL_DIM, fa_left, 206);
+			ui_label(_x + 86, _ry + 46, _last, u.small, (_p.unread > 0) ? COL_HOT : COL_DIM, fa_left, 266);
 			ui_badge(_x + 72, _ry + 14, _p.unread);
 			// Ignored people can still write, but the phone does not open for them
-			var _on = ui_hit(_x + 304, _ry + 13, 84, 40, "ignore", _k) > 0;
-			ui_panel(_x + 304, _ry + 13, 84, 40, _on ? COL_PLUM : (_quiet ? COL_ROSE : COL_DEEP), 1, 14);
-			ui_label(_x + 346, _ry + 33, _quiet ? "Ignored" : "Ignore", u.small, (_quiet && !_on) ? COL_DEEP : COL_INK, fa_center, 80);
+			var _on = ui_hit(_x + 364, _ry + 13, 84, 40, "ignore", _k) > 0;
+			ui_panel(_x + 364, _ry + 13, 84, 40, _on ? COL_PLUM : (_quiet ? COL_ROSE : COL_DEEP), 1, 14);
+			ui_label(_x + 406, _ry + 33, _quiet ? "Ignored" : "Ignore", u.small, (_quiet && !_on) ? COL_DEEP : COL_INK, fa_center, 80);
 		}
 	}
 }
@@ -308,8 +308,8 @@ function ui_phone_hers(s, _x, _y) {
 		var _c = s.phone.hers[$ _k];
 		var _ry = _y + 98 + (_i * 84);
 		var _on = _c.number;
-		var _over = _on && ui_hit(_x + 14, _ry, 384, 78, "hers", _k) > 0;
-		ui_panel(_x + 14, _ry, 384, 78, _over ? COL_OVER : (_on ? COL_LIFT : COL_DEEP), _on ? 1 : 0.5, 16);
+		var _over = _on && ui_hit(_x + 14, _ry, 444, 78, "hers", _k) > 0;
+		ui_panel(_x + 14, _ry, 444, 78, _over ? COL_OVER : (_on ? COL_LIFT : COL_DEEP), _on ? 1 : 0.5, 16);
 		ui_face(_k, _x + 82, _ry + 39, 50, _on ? 1 : 0.45);
 		ui_face("her", _x + 48, _ry + 39, 50, _on ? 1 : 0.45);
 		ui_label(_x + 118, _ry + 26, s.her_name + " & " + global.wsc_rivals[$ _k].name, u.bold, _on ? COL_INK : COL_DIM, fa_left, 200);
@@ -317,12 +317,12 @@ function ui_phone_hers(s, _x, _y) {
 		if (_on) {
 			var _m = _c.chat[array_length(_c.chat) - 1];
 			_last = (_m.me ? s.her_name + ": " : "") + _m.text;
-			ui_label(_x + 384, _ry + 26, (_m.day == s.day) ? "Today" : "Day " + string(_m.day), u.small, COL_DIM, fa_right);
+			ui_label(_x + 444, _ry + 26, (_m.day == s.day) ? "Today" : "Day " + string(_m.day), u.small, COL_DIM, fa_right);
 		}
-		ui_label(_x + 118, _ry + 53, _last, u.small, (_c.unread > 0) ? COL_HOT : COL_DIM, fa_left, 266);
+		ui_label(_x + 118, _ry + 53, _last, u.small, (_c.unread > 0) ? COL_HOT : COL_DIM, fa_left, 326);
 		ui_badge(_x + 106, _ry + 16, _c.unread);
 	}
-	ui_text(_x + 206, _y + 98 + (array_length(global.wsc_rival_ids) * 84) + 16, "They can't tell that you are reading.", u.small, COL_DIM, 340, fa_center);
+	ui_text(_x + 236, _y + 98 + (array_length(global.wsc_rival_ids) * 84) + 16, "They can't tell that you are reading.", u.small, COL_DIM, 400, fa_center);
 }
 function ui_phone_chat(u, s, _x, _y) {
 	var p = u.phone;
@@ -332,12 +332,12 @@ function ui_phone_chat(u, s, _x, _y) {
 	if (_hers) {
 		ui_face(p.who, _x + 122, _y + 60, 46);
 		ui_face("her", _x + 92, _y + 60, 46);
-		ui_label(_x + 154, _y + 61, s.her_name + " & " + global.wsc_rivals[$ p.who].name, u.bold, COL_INK, fa_left, 150);
+		ui_label(_x + 154, _y + 61, s.her_name + " & " + global.wsc_rivals[$ p.who].name, u.bold, COL_INK, fa_left, 210);
 	}
 	else {
 		ui_face(p.who, _x + 98, _y + 60, 48);
 		ui_label(_x + 132, _y + 61, wsc_person_name(s, p.who), u.head, COL_INK, fa_left, 80);
-		ui_button(_x + 304, _y + 40, 94, 40, "2x", "fast-forward", "fast_texts", "", u.settings.fast_texts ? "main" : "dark");
+		ui_button(_x + 364, _y + 40, 94, 40, "2x", "fast-forward", "fast_texts", "", u.settings.fast_texts ? "main" : "dark");
 	}
 
 	// What you can write, from the bottom up
@@ -345,27 +345,27 @@ function ui_phone_chat(u, s, _x, _y) {
 	var _typing = !_hers && ui_phone_typing(p, p.who);
 	if (_hers) {
 		_bottom -= 40;
-		ui_label(_x + 206, _bottom + 20, s.her_name + "'s texts are on the right. You can only read.", u.small, COL_DIM, fa_center, 380);
+		ui_label(_x + 236, _bottom + 20, s.her_name + "'s texts are on the right. You can only read.", u.small, COL_DIM, fa_center, 440);
 	}
 	else if (!_typing) {
 		var _o = wsc_text_options(s, p.who);
 		if (array_length(_o.list) == 0) {
 			_bottom -= 40;
-			ui_label(_x + 206, _bottom + 20, _o.note, u.small, COL_DIM, fa_center, 380);
+			ui_label(_x + 236, _bottom + 20, _o.note, u.small, COL_DIM, fa_center, 440);
 		}
 		for (var _i = array_length(_o.list) - 1; _i >= 0; _i--) {
 			var _text = _o.list[_i].text;
-			var _h = ui_height(_text, u.body, 326) + 20;
+			var _h = ui_height(_text, u.body, 386) + 20;
 			_bottom -= _h + 6;
-			var _over = ui_hit(_x + 14, _bottom, 384, _h, "send", _o.list[_i].index) > 0;
-			ui_panel(_x + 14, _bottom, 384, _h, COL_HOT, 1, 16);
-			ui_panel(_x + 16, _bottom + 2, 380, _h - 4, _over ? COL_OVER : COL_BG, 1, 14);
+			var _over = ui_hit(_x + 14, _bottom, 444, _h, "send", _o.list[_i].index) > 0;
+			ui_panel(_x + 14, _bottom, 444, _h, COL_HOT, 1, 16);
+			ui_panel(_x + 16, _bottom + 2, 440, _h - 4, _over ? COL_OVER : COL_BG, 1, 14);
 			ui_label(_x + 32, _bottom + (_h / 2), string(_i + 1), u.small, COL_HOT, fa_center);
-			ui_text(_x + 50, _bottom + 10, _text, u.body, COL_INK, 326);
+			ui_text(_x + 50, _bottom + 10, _text, u.body, COL_INK, 386);
 		}
 		_bottom -= 8;
 	}
-	ui_panel(_x, _y + 92, 412, _bottom - _y - 92, COL_DEEP, 1, 4);
+	ui_panel(_x, _y + 92, 472, _bottom - _y - 92, COL_DEEP, 1, 4);
 
 	// The conversation, newest at the bottom, as much as fits
 	var _top = _y + 98;
@@ -384,37 +384,37 @@ function ui_phone_chat(u, s, _x, _y) {
 	var _i = _from;
 	while (_i >= 0) {
 		var _m = _chat[_i];
-		var _w = min(290, ui_width(_m.text, u.body)) + 2;
+		var _w = min(340, ui_width(_m.text, u.body)) + 2;
 		var _h = ui_height(_m.text, u.body, _w) + 18;
 		var _day = _i == 0 || _chat[max(0, _i - 1)].day != _m.day;
 		if (_at - _h - (_day ? 28 : 0) < _top) { break; }
 		_at -= _h;
-		var _bx = _m.me ? (_x + 398 - _w - 28) : (_x + 14);
+		var _bx = _m.me ? (_x + 458 - _w - 28) : (_x + 14);
 		ui_panel(_bx, _at, _w + 28, _h, _m.me ? COL_HOT : COL_LIFT, 1, 18);
 		ui_text(_bx + 14, _at + 9, _m.text, u.body, _m.me ? COL_DEEP : COL_INK, _w);
 		_at -= 6;
 		if (_day) {
 			_at -= 22;
-			ui_label(_x + 206, _at + 10, (_m.day == s.day) ? "Today" : "Day " + string(_m.day), u.small, COL_DIM, fa_center);
+			ui_label(_x + 236, _at + 10, (_m.day == s.day) ? "Today" : "Day " + string(_m.day), u.small, COL_DIM, fa_center);
 		}
 		_i--;
 	}
-	if (_i >= 0 && !_typing) { ui_button(_x + (_hers ? 314 : 214), _y + 40, 84, 40, "Older", "", "chat_older"); }
-	if (p.back > 0) { ui_button(_x + 156, _bottom - 50, 100, 38, "Newer", "", "chat_newer"); }
+	if (_i >= 0 && !_typing) { ui_button(_x + (_hers ? 374 : 274), _y + 40, 84, 40, "Older", "", "chat_older"); }
+	if (p.back > 0) { ui_button(_x + 186, _bottom - 50, 100, 38, "Newer", "", "chat_newer"); }
 }
 
 // ----- Limpopo -----
 function ui_phone_store(u, s, _x, _y) {
 	var p = u.phone;
-	ui_panel(_x, _y, 412, 134, COL_SEA_LOW, 1, 32);
-	ui_panel(_x, _y + 60, 412, 74, COL_SEA_LOW, 1, 2);
+	ui_panel(_x, _y, 472, 134, COL_SEA_LOW, 1, 12);
+	ui_panel(_x, _y + 60, 472, 74, COL_SEA_LOW, 1, 2);
 	ui_label(_x + 28, _y + 18, wsc_at(["08:30", "13:15", "19:40"], s.phase), u.small, COL_INK);
-	ui_label(_x + 384, _y + 18, "$" + string(s.money), u.bold, COL_GOLD, fa_right);
+	ui_label(_x + 444, _y + 18, "$" + string(s.money), u.bold, COL_GOLD, fa_right);
 	ui_phone_top(u, _x, _y, "Limpopo");
-	ui_label(_x + 384, _y + 64, "Everything, eventually", u.small, COL_INK, fa_right);
+	ui_label(_x + 444, _y + 64, "Everything, eventually", u.small, COL_INK, fa_right);
 	for (var _i = 0; _i < array_length(global.wsc_store_categories); _i++) {
 		var _c = global.wsc_store_categories[_i];
-		var _w = 384 / 6;
+		var _w = 444 / 6;
 		var _on = p.category == _c.key;
 		var _cx = _x + 14 + (_i * _w);
 		var _over = ui_hit(_cx, _y + 92, _w - 4, 32, "shop_category", _c.key) > 0;
@@ -424,10 +424,10 @@ function ui_phone_store(u, s, _x, _y) {
 	var _list = wsc_store_list(s, p.category);
 	var _orders = array_length(s.phone.orders);
 	if (array_length(_list) == 0) {
-		ui_disc(_x + 206, _y + 330, 62, COL_SEA_LOW);
-		ui_icon("shopping-basket", _x + 206, _y + 330, 58, COL_SEA);
-		ui_label(_x + 206, _y + 424, "Nothing here yet", u.head, COL_INK, fa_center);
-		ui_text(_x + 206, _y + 450, "The shelves are being filled. Look in again soon.", u.body, COL_DIM, 300, fa_center);
+		ui_disc(_x + 236, _y + 330, 62, COL_SEA_LOW);
+		ui_icon("shopping-basket", _x + 236, _y + 330, 58, COL_SEA);
+		ui_label(_x + 236, _y + 424, "Nothing here yet", u.head, COL_INK, fa_center);
+		ui_text(_x + 236, _y + 450, "The shelves are being filled. Look in again soon.", u.body, COL_DIM, 300, fa_center);
 	}
 	// Six to a page
 	var _pages = max(1, ceil(array_length(_list) / 6));
@@ -438,21 +438,21 @@ function ui_phone_store(u, s, _x, _y) {
 		var _item = _list[_n];
 		var _iy = _y + 146 + (_i * 80);
 		var _why = wsc_store_why(s, _item);
-		ui_panel(_x + 14, _iy, 384, 74, COL_LIFT, 1, 16);
+		ui_panel(_x + 14, _iy, 444, 74, COL_LIFT, 1, 16);
 		ui_panel(_x + 22, _iy + 9, 56, 56, COL_SEA_LOW, 1, 14);
 		ui_icon(_item.icon, _x + 50, _iy + 37, 30, COL_INK);
-		ui_label(_x + 90, _iy + 25, wsc_item_name(s, _item), u.bold, COL_INK, fa_left, 206);
-		ui_label(_x + 90, _iy + 50, _item.note, u.small, COL_DIM, fa_left, 206);
-		if (_why == "") { ui_button(_x + 306, _iy + 14, 82, 42, "$" + string(_item.price), "", "shop_buy", _item.key, "main"); }
+		ui_label(_x + 90, _iy + 25, wsc_item_name(s, _item), u.bold, COL_INK, fa_left, 266);
+		ui_label(_x + 90, _iy + 50, _item.note, u.small, COL_DIM, fa_left, 266);
+		if (_why == "") { ui_button(_x + 366, _iy + 14, 82, 42, "$" + string(_item.price), "", "shop_buy", _item.key, "main"); }
 		else {
-			ui_label(_x + 347, _iy + 25, "$" + string(_item.price), u.bold, COL_DIM, fa_center);
-			ui_label(_x + 347, _iy + 50, _why, u.small, COL_ROSE, fa_center, 84);
+			ui_label(_x + 407, _iy + 25, "$" + string(_item.price), u.bold, COL_DIM, fa_center);
+			ui_label(_x + 407, _iy + 50, _why, u.small, COL_ROSE, fa_center, 84);
 		}
 	}
 	if (_page > 0) { ui_button(_x + 14, _y + 632, 84, 38, "Back", "", "shop_back"); }
-	if (_page < _pages - 1) { ui_button(_x + 314, _y + 632, 84, 38, "More", "", "shop_more"); }
+	if (_page < _pages - 1) { ui_button(_x + 374, _y + 632, 84, 38, "More", "", "shop_more"); }
 	var _note = (p.note != "") ? p.note : ((_orders > 0) ? string(_orders) + ((_orders == 1) ? " parcel" : " parcels") + " on the way" : "");
-	ui_label(_x + 206, _y + 652, _note, u.small, COL_INK, fa_center, (_pages > 1) ? 204 : 380);
+	ui_label(_x + 236, _y + 652, _note, u.small, COL_INK, fa_center, (_pages > 1) ? 264 : 440);
 }
 
 // ----- Spycam -----
@@ -467,13 +467,13 @@ function ui_phone_spycam(u, s, _x, _y) {
 	var p = u.phone;
 	var _clips = s.phone.cam.clips;
 	ui_phone_top(u, _x, _y, "Spycam");
-	ui_disc(_x + 330, _y + 61, 5, COL_ROSE, 0.5 + (sin(u.time / 12) * 0.5));
-	ui_label(_x + 342, _y + 61, "On", u.small, COL_ROSE);
+	ui_disc(_x + 390, _y + 61, 5, COL_ROSE, 0.5 + (sin(u.time / 12) * 0.5));
+	ui_label(_x + 402, _y + 61, "On", u.small, COL_ROSE);
 	if (array_length(_clips) == 0) {
-		ui_disc(_x + 206, _y + 300, 62, COL_LIFT);
-		ui_icon("cctv", _x + 206, _y + 300, 58, COL_ROSE);
-		ui_label(_x + 206, _y + 394, "Nothing recorded yet", u.head, COL_INK, fa_center);
-		ui_text(_x + 206, _y + 420, "The cameras are watching " + s.her_name + "'s place and each rival's. A recording will appear here when she sleeps with one of them.", u.body, COL_DIM, 320, fa_center);
+		ui_disc(_x + 236, _y + 300, 62, COL_LIFT);
+		ui_icon("cctv", _x + 236, _y + 300, 58, COL_ROSE);
+		ui_label(_x + 236, _y + 394, "Nothing recorded yet", u.head, COL_INK, fa_center);
+		ui_text(_x + 236, _y + 420, "The cameras are watching " + s.her_name + "'s place and each rival's. A recording will appear here when she sleeps with one of them.", u.body, COL_DIM, 320, fa_center);
 		return;
 	}
 	var _pages = ceil(array_length(_clips) / 6);
@@ -483,18 +483,18 @@ function ui_phone_spycam(u, s, _x, _y) {
 		if (_n < 0) { break; }
 		var _c = _clips[_n];
 		var _ry = _y + 98 + (_i * 88);
-		var _over = ui_hit(_x + 14, _ry, 384, 82, "clip", string(_n)) > 0;
-		ui_panel(_x + 14, _ry, 384, 82, _over ? COL_OVER : COL_LIFT, 1, 16);
+		var _over = ui_hit(_x + 14, _ry, 444, 82, "clip", string(_n)) > 0;
+		ui_panel(_x + 14, _ry, 444, 82, _over ? COL_OVER : COL_LIFT, 1, 16);
 		ui_cam_shot(_c, _x + 22, _ry + 8, 88, 66);
 		ui_face(_c.r, _x + 104, _ry + 64, 28);
-		ui_label(_x + 126, _ry + 22, s.her_name + " & " + global.wsc_rivals[$ _c.r].name, u.bold, COL_INK, fa_left, 230);
-		ui_label(_x + 126, _ry + 44, wsc_cam_place(s, _c), u.small, COL_INK, fa_left, 260);
-		ui_label(_x + 126, _ry + 64, ui_cam_when(s, _c), u.small, _c.watched ? COL_DIM : COL_HOT, fa_left, 260);
-		if (!_c.watched) { ui_disc(_x + 380, _ry + 22, 6, COL_ROSE); }
+		ui_label(_x + 126, _ry + 22, s.her_name + " & " + global.wsc_rivals[$ _c.r].name, u.bold, COL_INK, fa_left, 290);
+		ui_label(_x + 126, _ry + 44, wsc_cam_place(s, _c), u.small, COL_INK, fa_left, 320);
+		ui_label(_x + 126, _ry + 64, ui_cam_when(s, _c), u.small, _c.watched ? COL_DIM : COL_HOT, fa_left, 320);
+		if (!_c.watched) { ui_disc(_x + 440, _ry + 22, 6, COL_ROSE); }
 	}
 	if (_page > 0) { ui_button(_x + 14, _y + 632, 84, 38, "Back", "", "shop_back"); }
-	if (_page < _pages - 1) { ui_button(_x + 314, _y + 632, 84, 38, "More", "", "shop_more"); }
-	ui_label(_x + 206, _y + 652, string(array_length(_clips)) + ((array_length(_clips) == 1) ? " recording" : " recordings"), u.small, COL_DIM, fa_center);
+	if (_page < _pages - 1) { ui_button(_x + 374, _y + 632, 84, 38, "More", "", "shop_more"); }
+	ui_label(_x + 236, _y + 652, string(array_length(_clips)) + ((array_length(_clips) == 1) ? " recording" : " recordings"), u.small, COL_DIM, fa_center);
 }
 /// @desc One recording, as large as the phone allows.
 function ui_phone_clip(u, s, _x, _y) {
@@ -504,21 +504,21 @@ function ui_phone_clip(u, s, _x, _y) {
 	ui_phone_top(u, _x, _y, "");
 	ui_face(_c.r, _x + 122, _y + 60, 46);
 	ui_face("her", _x + 92, _y + 60, 46);
-	ui_label(_x + 154, _y + 61, s.her_name + " & " + global.wsc_rivals[$ _c.r].name, u.bold, COL_INK, fa_left, 240);
+	ui_label(_x + 154, _y + 61, s.her_name + " & " + global.wsc_rivals[$ _c.r].name, u.bold, COL_INK, fa_left, 300);
 	var _top = _y + 96;
-	ui_panel(_x, _top, 412, 309, c_black, 1, 2);
-	ui_cam_shot(_c, _x, _top, 412, 309);
+	ui_panel(_x, _top, 472, 354, c_black, 1, 2);
+	ui_cam_shot(_c, _x, _top, 472, 354);
 	// What a camera writes over its picture
 	ui_panel(_x + 10, _top + 10, 74, 26, c_black, 0.55, 8);
 	ui_disc(_x + 24, _top + 23, 5, COL_ROSE, 0.5 + (sin(u.time / 12) * 0.5));
 	ui_label(_x + 36, _top + 23, "REC", u.small, COL_INK);
 	var _when = ui_cam_when(s, _c);
 	var _ww = ui_width(_when, u.small) + 20;
-	ui_panel(_x + 402 - _ww, _top + 273, _ww, 26, c_black, 0.55, 8);
-	ui_label(_x + 392, _top + 286, _when, u.small, COL_INK, fa_right);
-	ui_label(_x + 20, _top + 336, wsc_cam_place(s, _c), u.bold, COL_HOT, fa_left, 372);
-	ui_text(_x + 20, _top + 356, wsc_cam_text(s, _c), u.body, COL_INK, 372);
+	ui_panel(_x + 462 - _ww, _top + 318, _ww, 26, c_black, 0.55, 8);
+	ui_label(_x + 452, _top + 331, _when, u.small, COL_INK, fa_right);
+	ui_label(_x + 20, _top + 381, wsc_cam_place(s, _c), u.bold, COL_HOT, fa_left, 432);
+	ui_text(_x + 20, _top + 401, wsc_cam_text(s, _c), u.body, COL_INK, 432);
 	if (_n > 0) { ui_button(_x + 14, _y + 632, 120, 38, "Older", "", "clip", string(_n - 1)); }
-	if (_n < array_length(_clips) - 1) { ui_button(_x + 278, _y + 632, 120, 38, "Newer", "", "clip", string(_n + 1)); }
-	ui_label(_x + 206, _y + 652, string(_n + 1) + " of " + string(array_length(_clips)), u.small, COL_DIM, fa_center);
+	if (_n < array_length(_clips) - 1) { ui_button(_x + 338, _y + 632, 120, 38, "Newer", "", "clip", string(_n + 1)); }
+	ui_label(_x + 236, _y + 652, string(_n + 1) + " of " + string(array_length(_clips)), u.small, COL_DIM, fa_center);
 }

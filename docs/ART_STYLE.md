@@ -51,7 +51,8 @@ The pictures are drawn by scripts in `tools/art`, so new ones come out in the sa
 - `town.mjs` draws the town at three times of day. Its helpers for trees, hedges, clouds, roofs and walls can be reused for new places. Do not move the buildings without also moving their hit boxes at the top of `scr_ui_screens`.
 - `spycam.mjs` draws what the spycam sees. It uses the same people as `portraits.mjs`, through `bust`, and keeps them clothed. The order of its frames is `global.wsc_cam_ids` in `scr_spycam`.
 - `icons.mjs` draws the game's own icons: solid white shapes that still read at 20 pixels.
-- `node build.mjs --preview` draws to `tools/art/out`. `node build.mjs` also writes the images into `spr_face`, `spr_town` and `spr_spycam`. Run `npm install` in `tools/art` first.
+- `node build.mjs --preview` draws to `tools/art/out`. `node build.mjs` also writes the images into `spr_face`, `spr_town`, `spr_phone` and `spr_spycam`. Run `npm install` in `tools/art` first.
+- The phone's screen is 2:3 (472 by 708). A picture for it should be 2:3 too, 944 by 1416 or larger. `spr_phone` is the frame, drawn over the screen so its rounded edge hides the corners of the picture.
 - A new person also needs a new frame at the end of `spr_face`, added in GameMaker, and their name at the end of `global.ui_faces` in `scr_ui_kit`.
 
 Pictures made another way, such as the optional scene art in [IMAGES.md](IMAGES.md), should follow this page too. Compare each new picture with the sheet above before adding it.
