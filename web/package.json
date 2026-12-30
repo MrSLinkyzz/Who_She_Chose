@@ -1,0 +1,12 @@
+{
+  "name": "who-she-chose",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A text-first management game about natural selection. Adults only.",
+  "scripts": {
+    "start": "node -e \"const h=require('http'),f=require('fs'),p=require('path');const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.mp4':'video/mp4'};h.createServer((q,r)=>{const u=p.join('.',p.normalize('/'+decodeURIComponent(q.url.split('?')[0])));const x=u==='.'||u.endsWith('/')?'index.html':u;f.readFile(x,(e,d)=>{r.writeHead(e?404:200,{'content-type':T[p.extname(x)]||'text/plain'});r.end(e?'':d)})}).listen(8080,'127.0.0.1',()=>console.log('http://localhost:8080'))\"",
+    "test": "node --test test/game.test.js",
+    "balance": "node test/bots.js",
+    "media-ids": "node -e \"console.log(require('./test/load.js').sceneIds().join('\\n'))\""
+  }
+}
